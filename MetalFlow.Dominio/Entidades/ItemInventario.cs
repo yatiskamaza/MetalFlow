@@ -43,7 +43,9 @@ public class ItemInventario
     public Guid? CargaId { get; private set; }
     public CargaInventario? Carga { get; private set; }
 
-    // Dimensiones normalizadas en milímetros (RD-03)
+    // Dimensiones normalizadas en milímetros (RD-03). El largo corresponde
+    // siempre a la mayor de las dos dimensiones del plano (véase
+    // AsignarDimensiones).
     public decimal LargoMm { get; private set; }
     public decimal AnchoMm { get; private set; }
     public decimal EspesorMm { get; private set; }
@@ -70,9 +72,7 @@ public class ItemInventario
         Id = Guid.NewGuid();
         EmpresaId = empresaId;
         MaterialId = materialId;
-        LargoMm = largoMm;
-        AnchoMm = anchoMm;
-        EspesorMm = espesorMm;
+        AsignarDimensiones(largoMm, anchoMm, espesorMm);
         Cantidad = cantidad;
         Clasificacion = clasificacion;
         PesoKg = pesoKg;
@@ -102,9 +102,7 @@ public class ItemInventario
         ValidarMedidas(largoMm, anchoMm, espesorMm, cantidad, pesoKg);
 
         MaterialId = materialId;
-        LargoMm = largoMm;
-        AnchoMm = anchoMm;
-        EspesorMm = espesorMm;
+        AsignarDimensiones(largoMm, anchoMm, espesorMm);
         Cantidad = cantidad;
         Clasificacion = clasificacion;
         PesoKg = pesoKg;
@@ -218,6 +216,36 @@ public class ItemInventario
     public bool EsReutilizable() => Estado != EstadoItem.Retirado;
 
     public bool PerteneceA(Guid empresaId) => EmpresaId == empresaId;
+
+    /// <summary>
+    /// Asigna las dimensiones de modo que el largo sea siempre la mayor de las
+    /// dos del plano.
+    ///
+    /// El largo y el ancho de un retal no son propiedades físicas de la pieza,
+    /// sino una convención de registro: la misma chapa puede describirse como
+    /// 500 × 1200 o como 1200 × 500 según se oriente. Sin una convención
+    /// común, la pieza registrada en la primera orientación quedaría excluida
+    /// de toda búsqueda de largo mínimo superior a 500 mm, aunque resultase
+    /// apta. Fijar la convención en la escritura permite que la búsqueda
+    /// paramétrica compare cada dimensión con un único rango, lo que preserva
+    /// el aprovechamiento del índice compuesto (RNF-01); la alternativa de
+    /// buscar en ambas orientaciones exigiría una disyunción que impide
+    /// resolver la consulta como una única búsqueda por rango sobre el índice.
+    ///
+    /// El espesor no interviene en la comparación, por tratarse de una
+    /// magnitud distinta de las dimensiones del plano.
+    ///
+    /// La regla se aplica en la entidad, y no en cada vía de entrada, para que
+    /// rija por igual en el alta manual, en su modificación y en la carga
+    /// masiva. La restricción CK_ITEM_ORIENTACION la replica en la base de
+    /// datos.
+    /// </summary>
+    private void AsignarDimensiones(decimal largoMm, decimal anchoMm, decimal espesorMm)
+    {
+        LargoMm = Math.Max(largoMm, anchoMm);
+        AnchoMm = Math.Min(largoMm, anchoMm);
+        EspesorMm = espesorMm;
+    }
 
     private static void ValidarMedidas(decimal largoMm, decimal anchoMm, decimal espesorMm,
                                        int cantidad, decimal? pesoKg)

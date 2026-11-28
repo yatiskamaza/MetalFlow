@@ -41,6 +41,7 @@ builder.Services.AddDbContext<MetalFlowDbContext>(opciones =>
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddSingleton<IServicioHash, ServicioHashBCrypt>();
 builder.Services.AddSingleton<IProveedorTokens, ProveedorJWT>();
+builder.Services.AddSingleton<ILectorCsv, LectorCsv>();
 builder.Services.AddScoped<IRepositorioCatalogo, RepositorioCatalogo>();
 builder.Services.AddScoped<MotorBusqueda>();
 builder.Services.AddScoped<ServicioAnuncios>();
@@ -55,6 +56,12 @@ builder.Services.AddScoped<IRepositorioReservas, RepositorioReservas>();
 builder.Services.AddScoped<ServicioReservas>();
 builder.Services.AddScoped<ServicioExpiracionReservas>();
 builder.Services.AddHostedService<ProcesoDeExpiracionDeReservas>();
+
+// Micro-ETL (RF-02). El servicio de normalización carece de estado, por lo
+// que se registra como instancia única; el de carga depende de la unidad de
+// trabajo y se registra, como esta, con ámbito de petición.
+builder.Services.AddSingleton<ServicioNormalizacion>();
+builder.Services.AddScoped<ServicioMicroETL>();
 
 // ---------------------------------------------------------------------------
 // Tratamiento homogéneo de errores (apartado 4.2; Tabla 23, OWASP A02 y A10)
@@ -196,7 +203,7 @@ app.MapGet("/api/v1/estado", async (MetalFlowDbContext db) =>
     return Results.Ok(new
     {
         servicio = "MetalFlow.API",
-        version = "0.3.0",
+        version = "0.4.0",
         baseDeDatos = conectada ? "conectada" : "no disponible"
     });
 });

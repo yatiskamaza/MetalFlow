@@ -1,0 +1,2 @@
+material;largo;ancho;espesor;cantidad;clasificacion
+S235JR;1200;800;6;3;excedente

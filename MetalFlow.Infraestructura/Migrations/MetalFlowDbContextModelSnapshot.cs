@@ -246,6 +246,8 @@ namespace MetalFlow.Infraestructura.Migrations
                             t.HasCheckConstraint("CK_ITEM_CANTIDAD", "[Cantidad] > 0");
 
                             t.HasCheckConstraint("CK_ITEM_DIMENSIONES", "[LargoMm] > 0 AND [AnchoMm] > 0 AND [EspesorMm] > 0");
+
+                            t.HasCheckConstraint("CK_ITEM_ORIENTACION", "[LargoMm] >= [AnchoMm]");
                         });
                 });
 

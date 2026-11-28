@@ -1,0 +1,13 @@
+material;largo;ancho;espesor;unidad;cantidad;clasificacion;peso_kg;ubicacion
+S235JR;1200;800;6;mm;2;excedente;;Nave 1
+S235J2;1000;500;3;mm;1;excedente;;Nave 1
+316;800;400;2;mm;1;excedente;;Nave 1
+S355;;600;8;mm;1;excedente;;Nave 2
+S275;1.200,5;600;8;mm;1;excedente;;Nave 2
+6082;1000;500;5;pulgadas;1;excedente;;Nave 2
+;;;;;;;;
+304;900;450;1,5;mm;2,5;excedente;;Nave 3
+304;900;450;0;mm;0;residuo;-3;Nave 3
+5754;1000;500;2;mm;1;subproducto;;Almacén exterior junto a la báscula de entrada, zona de retales de gran formato pendientes de clasificar por espesor
+XYZ;abc;500;2;mm;1;;;Nave 4
+AISI 316L;1500;750;3;mm;4;subproducto;27,4;Nave 4

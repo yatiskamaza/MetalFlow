@@ -1,0 +1,7 @@
+﻿material;largo;ancho;espesor;unidad;cantidad;Clasificación;Peso (kg);ubicación;codigo_interno
+S235JR;1200;800;6;mm;3;excedente;45,2;Nave 2 - Estantería B;A-001
+304;120;50;0,3;cm;1;subproducto;;Patio;A-002
+EN AW-5754;2000;1000;2;;2;excedente;10,8;;A-003
+1.4404;500;1200;4;mm;1;Excedente;18,9;Nave 1;A-004
+almg3;0,95;0,41;0,003;m;5;SUBPRODUCTO;;Nave 3;A-005
+St37-2;2500;1250;10;mm;1;excedente;245,3;Exterior;A-006

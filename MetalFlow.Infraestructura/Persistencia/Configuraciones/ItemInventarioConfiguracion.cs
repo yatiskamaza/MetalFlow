@@ -14,6 +14,13 @@ public class ItemInventarioConfiguracion : IEntityTypeConfiguration<ItemInventar
             t.HasCheckConstraint("CK_ITEM_DIMENSIONES",
                 "[LargoMm] > 0 AND [AnchoMm] > 0 AND [EspesorMm] > 0");
             t.HasCheckConstraint("CK_ITEM_CANTIDAD", "[Cantidad] > 0");
+
+            // Convención de orientación: el largo es la mayor de las dos
+            // dimensiones del plano. Replica la regla que la entidad aplica al
+            // asignar las dimensiones, de modo que ninguna vía de escritura
+            // ajena al dominio pueda registrar una pieza en la orientación
+            // contraria y excluirla así de la búsqueda paramétrica.
+            t.HasCheckConstraint("CK_ITEM_ORIENTACION", "[LargoMm] >= [AnchoMm]");
         });
 
         b.HasKey(i => i.Id);

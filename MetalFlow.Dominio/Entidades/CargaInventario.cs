@@ -43,15 +43,29 @@ public class CargaInventario
     }
 
     /// <summary>
-    /// Registra una fila inconsistente sin interrumpir el procesamiento del resto,
-    /// conforme al criterio de aceptación de RF-02.
+    /// Registra una fila inconsistente sin interrumpir el procesamiento del
+    /// resto, conforme al criterio de aceptación de RF-02.
+    ///
+    /// Una misma fila puede presentar varios campos erróneos. Se registra una
+    /// incidencia por cada uno de ellos, de modo que la empresa pueda corregir
+    /// el archivo de una sola vez, pero la fila se computa una única vez como
+    /// rechazada: los recuentos del informe se refieren a filas, no a
+    /// incidencias.
     /// </summary>
-    public void RegistrarIncidencia(int numeroFila, string campo, string? valorOriginal,
-                                    string tipoError, string mensaje)
+    public void RegistrarFilaRechazada(
+        int numeroFila,
+        IReadOnlyCollection<(string Campo, string? ValorOriginal, string TipoError, string Mensaje)> errores)
     {
+        if (errores.Count == 0)
+            throw new ArgumentException(
+                "Una fila rechazada ha de presentar al menos una incidencia.", nameof(errores));
+
         FilasTotales++;
         FilasRechazadas++;
-        _incidencias.Add(new IncidenciaCarga(Id, numeroFila, campo, valorOriginal, tipoError, mensaje));
+
+        foreach (var error in errores)
+            _incidencias.Add(new IncidenciaCarga(
+                Id, numeroFila, error.Campo, error.ValorOriginal, error.TipoError, error.Mensaje));
     }
 
     public decimal TasaExito() =>

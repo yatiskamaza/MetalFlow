@@ -32,7 +32,7 @@
 
 SET NOCOUNT ON;
 
-DECLARE @NifEmpresa NVARCHAR(15) = 'B09887766';   -- Sustituir por el NIF correcto
+DECLARE @NifEmpresa NVARCHAR(15) = 'B09654321';   -- Sustituir por el NIF correcto (actual: solo proveedor)
 DECLARE @Cantidad   INT          = 100000;          -- Ajustar cantidad
 
 DECLARE @EmpresaId UNIQUEIDENTIFIER =
@@ -61,6 +61,7 @@ DECLARE @i INT = 0;
 DECLARE @Espesor DECIMAL(7,2);
 DECLARE @Largo DECIMAL(9,2);
 DECLARE @Ancho DECIMAL(9,2);
+DECLARE @Aux DECIMAL(9,2);
 DECLARE @MaterialId INT;
 DECLARE @Peso DECIMAL(9,2);
 
@@ -71,6 +72,16 @@ BEGIN
     SET @Largo   = (SELECT TOP 1 Valor FROM @Largos ORDER BY NEWID());
     SET @Ancho   = (SELECT TOP 1 Valor FROM @Anchos ORDER BY NEWID());
     SET @MaterialId = (SELECT TOP 1 Id FROM MATERIAL ORDER BY NEWID());
+
+    -- Convención de orientación: el largo es la mayor de las dos dimensiones
+    -- del plano (restricción CK_ITEM_ORIENTACION). La inserción directa no
+    -- pasa por la entidad, por lo que el script ha de aplicarla por sí mismo.
+    IF @Ancho > @Largo
+BEGIN
+        SET @Aux   = @Largo;
+        SET @Largo = @Ancho;
+        SET @Ancho = @Aux;
+END
 
     -- Peso aproximado para acero, con densidad de 7,85 kg/dm3
     SET @Peso = ROUND((@Largo / 1000.0) * (@Ancho / 1000.0) * (@Espesor / 1000.0) * 7850, 2);
