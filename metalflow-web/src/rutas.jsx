@@ -1,0 +1,72 @@
+import { createBrowserRouter } from 'react-router';
+import RutaProtegida from './autenticacion/RutaProtegida.jsx';
+import { ROLES } from './autenticacion/roles.js';
+import Plantilla from './componentes/Plantilla.jsx';
+import { SECCIONES } from './navegacion.js';
+import PaginaInicio from './paginas/comun/PaginaInicio.jsx';
+import PaginaNoEncontrada from './paginas/comun/PaginaNoEncontrada.jsx';
+import PaginaPendiente from './paginas/comun/PaginaPendiente.jsx';
+import PaginaFormularioItem from './paginas/proveedor/PaginaFormularioItem.jsx';
+import PaginaInventario from './paginas/proveedor/PaginaInventario.jsx';
+import PaginaAcceso from './paginas/publico/PaginaAcceso.jsx';
+import PaginaRegistro from './paginas/publico/PaginaRegistro.jsx';
+
+/**
+ * Página principal de cada sección del menú, por ruta. Las secciones que aún
+ * no figuran aquí muestran el aviso provisional de la entrega en que se
+ * incorporan.
+ */
+const paginasPorRuta = {
+    '/inventario': PaginaInventario
+};
+
+/**
+ * Rutas que no aparecen en el menú porque se alcanzan desde la página de una
+ * sección, como los formularios de alta y modificación.
+ */
+const rutasSinMenu = [
+    { path: '/inventario/nuevo', rol: ROLES.PROVEEDOR, Pagina: PaginaFormularioItem },
+    { path: '/inventario/:id/editar', rol: ROLES.PROVEEDOR, Pagina: PaginaFormularioItem }
+];
+
+const rutasDeSecciones = SECCIONES.flatMap((seccion) =>
+    seccion.enlaces.map((enlace) => {
+        const Pagina = paginasPorRuta[enlace.ruta];
+        return {
+            path: enlace.ruta,
+            element: (
+                <RutaProtegida roles={[seccion.rol]}>
+                    {Pagina ? <Pagina /> : <PaginaPendiente seccion={enlace} />}
+                </RutaProtegida>
+            )
+        };
+    })
+);
+
+const rutasAdicionales = rutasSinMenu.map(({ path, rol, Pagina }) => ({
+    path,
+    element: (
+        <RutaProtegida roles={[rol]}>
+            <Pagina />
+        </RutaProtegida>
+    )
+}));
+
+export const enrutador = createBrowserRouter([
+    { path: '/acceso', element: <PaginaAcceso /> },
+    { path: '/registro', element: <PaginaRegistro /> },
+    {
+        path: '/',
+        element: (
+            <RutaProtegida>
+                <Plantilla />
+            </RutaProtegida>
+        ),
+        children: [
+            { index: true, element: <PaginaInicio /> },
+            ...rutasDeSecciones,
+            ...rutasAdicionales
+        ]
+    },
+    { path: '*', element: <PaginaNoEncontrada /> }
+]);
