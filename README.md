@@ -6,8 +6,8 @@ Universitat Carlemany.
 
 ## Estado actual
 
-Fase F3 (desarrollo del backend) completada. En curso, en paralelo, las fases F4
-(proceso micro-ETL) y F5 (frontend). Implementado hasta el momento:
+Fases F3 (desarrollo del backend) y F4 (proceso micro-ETL) completadas. En curso
+la fase F5 (frontend). Implementado hasta el momento:
 
 - Estructura de la solución en cuatro proyectos conforme al diagrama de componentes.
 - Modelo de dominio: 9 entidades y 4 enumeraciones.
@@ -17,16 +17,25 @@ Fase F3 (desarrollo del backend) completada. En curso, en paralelo, las fases F4
 - Tratamiento homogéneo de errores mediante manejador global de excepciones.
 - Gestión manual del inventario con autorización por pertenencia (RF-03),
   incluida la republicación de material retirado.
+- Convención de orientación de las dimensiones: la dimensión mayor del plano se
+  registra siempre como largo, regla que garantiza la entidad y una restricción
+  de la base de datos.
 - Consulta del catálogo normalizado de aleaciones (RD-03).
+- Carga masiva del inventario mediante archivo CSV, con normalización de
+  designaciones y unidades e informe de incidencias por fila (RF-02, CU-03,
+  CU-05).
 - Verificación de empresas por el administrador (CU-10, RD-02).
 - Gestión de cuentas y supervisión de reservas por el administrador (CU-11).
 - Publicación, modificación y retirada de anuncios (CU-06, RF-06).
 - Motor de búsqueda paramétrica del catálogo, con paginación (RF-04, RNF-01).
 - Flujo de reserva con control de concurrencia y expiración automática
   (RF-05, RD-06).
+- Frontend: registro de empresa (CU-01), acceso con sesión por pestaña y cierre
+  por caducidad (CU-02), navegación por rol y gestión del inventario con esquema
+  dimensional de la pieza (CU-04).
 
-Pendiente: proceso micro-ETL (RF-02), frontend y contenedorización completa
-(RNF-02).
+Pendiente: resto del frontend (carga CSV, búsqueda, reservas, anuncios y
+administración), contenedorización completa (RNF-02) y pruebas formales (F7).
 
 ## Estructura de la solución
 
@@ -36,15 +45,18 @@ MetalFlow.Aplicacion       Servicios de caso de uso, objetos de transferencia,
                            excepciones propias y abstracciones de los
                            servicios técnicos.
 MetalFlow.Infraestructura  Persistencia (EF Core), repositorios y servicios
-                           técnicos (hash y tokens).
+                           técnicos (hash, tokens y lectura de CSV).
 MetalFlow.API              Controladores REST, manejador de errores,
                            declaración de la especificación y procesos de
                            ejecución periódica. Único punto de entrada.
+metalflow-web              Cliente web (React, Vite). Consume la API mediante
+                           rutas relativas.
 ```
 
 La dirección de las referencias entre proyectos materializa la inversión de
-dependencias: el dominio declara las interfaces de repositorio y es la
-infraestructura la que las implementa.
+dependencias: el dominio declara las interfaces de repositorio y la capa de
+aplicación las de los servicios técnicos, y es la infraestructura la que las
+implementa.
 
 Junto al repositorio genérico conviven dos repositorios especializados. El del
 catálogo compone la consulta de búsqueda de forma diferida, de modo que el
@@ -131,10 +143,10 @@ dotnet ef database update \
 
 El repositorio incluye las migraciones, por lo que no es preciso generarlas.
 
-### 6. Ejecutar la aplicación
+### 6. Ejecutar la API
 
 ```bash
-dotnet run --project MetalFlow.API
+dotnet run --project MetalFlow.API --launch-profile https
 ```
 
 En el arranque se aprovisiona la cuenta del administrador a partir de las
@@ -149,6 +161,33 @@ Direcciones disponibles:
 - Documentación interactiva: `https://localhost:7054/scalar/v1`
 - Especificación OpenAPI: `https://localhost:7054/openapi/v1.json`
 - Comprobación de estado: `https://localhost:7054/api/v1/estado`
+
+### 7. Ejecutar el frontend
+
+Con la API en marcha, desde la carpeta `metalflow-web`:
+
+```bash
+npm ci
+npm run dev
+```
+
+El cliente queda disponible en `http://localhost:5173`. `npm ci` instala
+exactamente las versiones del archivo de bloqueo, todas ellas fijadas sin rango;
+basta con ejecutarlo la primera vez y tras cada cambio de dependencias.
+
+El cliente se dirige siempre a rutas relativas (`/api/v1/...`). En desarrollo,
+el servidor de Vite las reenvía a `https://localhost:7054`; en el despliegue
+contenedorizado lo hará el proxy inverso. Si la API escucha en otro puerto,
+indíquelo al arrancar el cliente:
+
+```bash
+METALFLOW_API=https://localhost:PUERTO npm run dev
+```
+
+El análisis estático del código del cliente se ejecuta con `npm run lint`.
+
+La sesión se conserva en el almacenamiento de sesión del navegador: sobrevive a
+la recarga de la página, pero cada pestaña nueva exige iniciar sesión.
 
 ## Uso de la API
 
@@ -167,6 +206,9 @@ especificación el esquema de autenticación correspondiente.
 | PUT | `/api/v1/items/{id}` | proveedor | CU-04 |
 | DELETE | `/api/v1/items/{id}` | proveedor | CU-04 |
 | PATCH | `/api/v1/items/{id}/republicacion` | proveedor | CU-11 (FA1) |
+| POST | `/api/v1/cargas` | proveedor | CU-03 |
+| GET | `/api/v1/cargas` | proveedor | CU-05 |
+| GET | `/api/v1/cargas/{id}` | proveedor | CU-05 |
 | GET | `/api/v1/anuncios` | proveedor | CU-06 |
 | POST | `/api/v1/anuncios` | proveedor | CU-06 |
 | PUT | `/api/v1/anuncios/{id}` | proveedor | CU-06 |
@@ -191,6 +233,35 @@ autorización por pertenencia; los segundos exponen el material ofrecido por
 terceros, con un conjunto de datos distinto que excluye toda información de
 contacto hasta la formalización de una reserva.
 
+### Carga masiva de inventario
+
+El extremo `POST /api/v1/cargas` recibe un archivo CSV en el campo `archivo` de
+un formulario `multipart/form-data`. El archivo se procesa de forma síncrona y la
+respuesta incorpora el informe de la carga: filas válidas, filas rechazadas y el
+detalle de cada incidencia. Las filas inconsistentes no impiden la carga; las
+restantes se incorporan al inventario en una única transacción.
+
+| Columna | Obligatoria | Contenido |
+|---|---|---|
+| `material` | Sí | Designación de la aleación; se admiten las denominaciones equivalentes habituales (p. ej., `304` o `1.4301` para AISI 304) |
+| `largo`, `ancho`, `espesor` | Sí | Medidas de la pieza, con coma o punto decimal |
+| `unidad` | No | `mm`, `cm` o `m`; sin indicar, milímetros |
+| `cantidad` | Sí | Número entero de unidades |
+| `clasificacion` | Sí | `excedente` o `subproducto`; sin valor por defecto (RD-01) |
+| `peso_kg` | No | Peso total |
+| `ubicacion` | No | Ubicación en el almacén |
+
+- La primera fila contiene los nombres de las columnas. No se distinguen
+  mayúsculas, tildes ni espacios, y las columnas adicionales se ignoran.
+- El separador (coma o punto y coma) se detecta a partir de la cabecera.
+- Se admiten las codificaciones UTF-8, con o sin marca de orden de bytes, y
+  Windows-1252, que son las que produce la hoja de cálculo en español con las
+  opciones «CSV UTF-8» y «CSV (delimitado por comas)». Los archivos en UTF-16 se
+  rechazan.
+- Límites: 2 MB y 5.000 filas de datos.
+- Las dos dimensiones del plano pueden figurar en cualquier orden: el sistema
+  registra la mayor como largo.
+
 ### Catálogo y anuncios
 
 El material disponible figura en el catálogo cuente o no con anuncio. El anuncio
@@ -207,7 +278,8 @@ anuncio, que ha de revisarse y reactivarse mediante su modificación
 1. Registrar una empresa proveedora y otra compradora.
 2. Verificar ambas con el token del administrador
    (`PATCH /api/v1/empresas/{id}/verificacion`). Sin ello no pueden operar.
-3. Dar de alta material con la proveedora (`POST /api/v1/items`).
+3. Dar de alta material con la proveedora, de forma individual
+   (`POST /api/v1/items`) o mediante una carga masiva (`POST /api/v1/cargas`).
 4. Opcionalmente, publicar un anuncio sobre dicho material
    (`POST /api/v1/anuncios`).
 5. Buscarlo con la compradora (`GET /api/v1/catalogo`). El material propio
@@ -238,11 +310,19 @@ anuncio, que ha de revisarse y reactivarse mediante su modificación
    estado «Reservado» y ninguna información comercial.
 9. `PATCH /api/v1/usuarios/{id}/estado` sobre la propia cuenta del
    administrador, con `activo: false` — devuelve 400.
+10. Carga de `scripts/csv-prueba/carga-correcta.csv` — devuelve 201 sin filas
+    rechazadas, con las designaciones normalizadas y las medidas en milímetros.
+11. Carga de `scripts/csv-prueba/carga-con-errores.csv` — devuelve 201; las filas
+    válidas se incorporan y cada fila inconsistente figura en el informe con su
+    campo, su valor original y el motivo.
+12. Carga de `scripts/csv-prueba/carga-demasiado-grande.csv` o
+    `carga-utf16.csv` — devuelve 400 sin procesar fila alguna.
+13. `GET /api/v1/cargas/{id}` sobre la carga de otra empresa — devuelve 403.
 
 ## Scripts
 
-La carpeta `scripts/` contiene dos utilidades destinadas exclusivamente al
-entorno de desarrollo:
+La carpeta `scripts/` contiene utilidades destinadas exclusivamente al entorno de
+desarrollo:
 
 - `generar-datos-prueba.sql` genera un catálogo sintético con dimensiones
   distribuidas conforme a los formatos habituales de la chapa comercial. Los
@@ -251,6 +331,9 @@ entorno de desarrollo:
 - `medir-rendimiento.sql` compara el comportamiento de la búsqueda paramétrica
   con y sin el índice compuesto, mediante las estadísticas de entrada y salida
   del gestor.
+- `csv-prueba/` reúne los archivos de prueba del micro-ETL: una carga correcta,
+  una con filas inconsistentes y los casos de rechazo del archivo completo
+  (tamaño, número de filas, columnas obligatorias, extensión y codificación).
 
 Los datos sintéticos han de eliminarse antes de cualquier demostración:
 
@@ -274,6 +357,7 @@ el arranque a partir de la configuración del entorno.
 | Elemento del código | Requisito | Apartado |
 |---|---|---|
 | `ItemInventario` y su índice compuesto | RF-04, RNF-01 | 4.5.2 |
+| `ItemInventario` (convención de orientación) | RF-03, RF-04 | 5.2.6, 5.4 |
 | `Usuario` / `UsuarioRol` | RF-01, RD-02 | 4.5.2 |
 | `ClasificacionRegulatoria` | RD-01 | 4.4.3 |
 | `CargaInventario` / `IncidenciaCarga` | RF-02, RD-04 | 4.4.4 |
@@ -285,10 +369,14 @@ el arranque a partir de la configuración del entorno.
 | `ServicioInventario` / `InventarioController` | RF-03, RD-01 | 4.4.1, 5.2.6 |
 | `MaterialesController` | RD-03 | 5.2.6 |
 | `ClaimsPrincipalExtensiones` | RNF-03, CT-09 | 4.7, 5.2.6 |
+| `ServicioMicroETL` / `CargasController` | RF-02, CT-02 | 4.4.4, 5.3 |
+| `LectorCsv` | RF-02 | 5.3.2 |
+| `ServicioNormalizacion` | RD-03 | 5.3.3 |
 | `ServicioAdministracion` / `EmpresasController` | RD-02 | 4.4.1, 5.2.8 |
 | `ServicioAdministracion` / `UsuariosController` | RNF-03, RD-04 | 4.3.4, 5.2.9 |
 | `ServicioAnuncios` / `AnunciosController` | RF-06 | 4.4.1, 5.2.10 |
 | `RepositorioCatalogo` / `MotorBusqueda` | RF-04, RNF-01 | 4.4.1, 4.5.2, 5.4 |
 | `RepositorioReservas` / `ServicioReservas` | RF-05, CT-06 | 4.4.4, 5.5 |
 | `ServicioExpiracionReservas` / `ProcesoDeExpiracionDeReservas` | RF-05 | 4.4.1, 5.5.3 |
+| `metalflow-web` | RF-01 a RF-06, RNF-04 | 4.6, 5.6 |
 | `docker-compose.yml` | RNF-02, CT-07 | 4.4.2 |
