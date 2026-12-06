@@ -6,7 +6,9 @@ import { SECCIONES } from './navegacion.js';
 import PaginaInicio from './paginas/comun/PaginaInicio.jsx';
 import PaginaNoEncontrada from './paginas/comun/PaginaNoEncontrada.jsx';
 import PaginaPendiente from './paginas/comun/PaginaPendiente.jsx';
+import PaginaCargas from './paginas/proveedor/PaginaCargas.jsx';
 import PaginaFormularioItem from './paginas/proveedor/PaginaFormularioItem.jsx';
+import PaginaInformeCarga from './paginas/proveedor/PaginaInformeCarga.jsx';
 import PaginaInventario from './paginas/proveedor/PaginaInventario.jsx';
 import PaginaAcceso from './paginas/publico/PaginaAcceso.jsx';
 import PaginaRegistro from './paginas/publico/PaginaRegistro.jsx';
@@ -17,7 +19,8 @@ import PaginaRegistro from './paginas/publico/PaginaRegistro.jsx';
  * incorporan.
  */
 const paginasPorRuta = {
-    '/inventario': PaginaInventario
+    '/inventario': PaginaInventario,
+    '/cargas': PaginaCargas
 };
 
 /**
@@ -26,7 +29,8 @@ const paginasPorRuta = {
  */
 const rutasSinMenu = [
     { path: '/inventario/nuevo', rol: ROLES.PROVEEDOR, Pagina: PaginaFormularioItem },
-    { path: '/inventario/:id/editar', rol: ROLES.PROVEEDOR, Pagina: PaginaFormularioItem }
+    { path: '/inventario/:id/editar', rol: ROLES.PROVEEDOR, Pagina: PaginaFormularioItem },
+    { path: '/cargas/:id', rol: ROLES.PROVEEDOR, Pagina: PaginaInformeCarga }
 ];
 
 const rutasDeSecciones = SECCIONES.flatMap((seccion) =>

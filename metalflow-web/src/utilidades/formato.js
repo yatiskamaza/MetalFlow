@@ -6,6 +6,9 @@
 
 const NUMERO = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 2 });
 const FECHA = new Intl.DateTimeFormat('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' });
+const FECHA_HORA = new Intl.DateTimeFormat('es-ES', {
+    day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
+});
 
 /** 1250.5 → «1250,5». */
 export function formatearNumero(valor) {
@@ -23,6 +26,19 @@ export function formatearFecha(valor) {
     if (!valor) return '';
     const fecha = new Date(valor);
     return Number.isNaN(fecha.getTime()) ? '' : FECHA.format(fecha);
+}
+
+/** Fecha ISO → «05/12/2026, 18:42». */
+export function formatearFechaHora(valor) {
+    if (!valor) return '';
+    const fecha = new Date(valor);
+    return Number.isNaN(fecha.getTime()) ? '' : FECHA_HORA.format(fecha);
+}
+
+/** Tamaño de archivo en bytes → «1,4 MB» o «850 KB». */
+export function formatearTamano(bytes) {
+    if (bytes >= 1024 * 1024) return `${NUMERO.format(bytes / (1024 * 1024))} MB`;
+    return `${NUMERO.format(Math.max(1, Math.round(bytes / 1024)))} KB`;
 }
 
 /**

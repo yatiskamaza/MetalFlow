@@ -305,6 +305,9 @@ a {
     display: grid;
     gap: 0.3rem;
     align-content: start;
+    /* Permite que el campo se estreche por debajo del ancho propio de su
+       control, como el del selector de archivo en pantallas estrechas. */
+    min-width: 0;
 }
 
 .campo__etiqueta {
@@ -736,4 +739,89 @@ select.campo__control {
 
 .esquema--compacto {
     max-width: 220px;
+}
+
+/* ------------------------------------------------------------------------ */
+/* Entrega 3: carga masiva e informe de incidencias                         */
+/* ------------------------------------------------------------------------ */
+
+code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.9em;
+    background: #eef2f8;
+    padding: 0.05rem 0.3rem;
+    border-radius: 3px;
+}
+
+/* Bloque desplegable de información complementaria. */
+.desplegable {
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio);
+    margin-bottom: 1rem;
+}
+
+.desplegable summary {
+    cursor: pointer;
+    padding: 0.65rem 1rem;
+    font-weight: 600;
+    color: var(--color-marca);
+}
+
+.desplegable__contenido {
+    padding: 0 1rem 1rem;
+}
+
+.desplegable__pie {
+    margin: 1rem 0 0;
+}
+
+/* Selector de archivo. */
+.campo__archivo {
+    width: 100%;
+    min-width: 0;
+    font: inherit;
+    padding: 0.5rem;
+    border: 1px dashed var(--color-borde-campo);
+    border-radius: var(--radio);
+    background: var(--color-fondo);
+    max-width: 100%;
+}
+
+.campo__archivo[aria-invalid="true"] {
+    border: 2px solid var(--color-error);
+}
+
+/* Indicadores numéricos del informe. */
+.indicadores {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1rem;
+    margin: 0 0 1rem;
+}
+
+.indicador {
+    background: var(--color-superficie);
+    border: 1px solid var(--color-borde);
+    border-left: 4px solid var(--color-marca);
+    border-radius: var(--radio);
+    padding: 0.75rem 1rem;
+}
+
+.indicador dt {
+    font-size: 0.85rem;
+    color: var(--color-texto-suave);
+}
+
+.indicador dd {
+    margin: 0;
+    font-size: 1.6rem;
+    font-weight: 700;
+}
+
+.indicador--exito {
+    border-left-color: var(--color-exito);
+}
+
+.indicador--error {
+    border-left-color: var(--color-error);
 }
