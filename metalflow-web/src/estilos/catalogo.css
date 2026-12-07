@@ -1,0 +1,151 @@
+/*
+ * Estilos de la búsqueda en el catálogo, el detalle del material y la
+ * confirmación de la reserva (CU-07 a CU-09). Se mantienen en una hoja propia
+ * para que la hoja global no crezca con cada sección; las variables de color
+ * y los componentes comunes proceden de global.css.
+ */
+
+/* Disposición de la búsqueda: criterios a la izquierda y resultados a la
+   derecha; en pantallas estrechas, los criterios encima. */
+.busqueda {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.busqueda__titulo:focus {
+    outline: none;
+}
+
+.rango {
+    padding-bottom: 1rem !important;
+}
+
+.rango__campos {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+}
+
+.resultados {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1rem;
+    display: grid;
+    gap: 0.75rem;
+}
+
+.resultado {
+    display: grid;
+    grid-template-columns: 170px minmax(0, 1fr);
+    gap: 1rem;
+    align-items: center;
+    padding: 1rem;
+}
+
+.resultado__titulo {
+    font-size: 1.05rem;
+    margin-bottom: 0.35rem;
+}
+
+.resultado__linea {
+    margin-bottom: 0.25rem;
+}
+
+.resultado__comercial {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin: 0.5rem 0 0;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--color-borde);
+}
+
+.etiqueta--verificada {
+    color: var(--color-exito);
+    background: var(--color-exito-fondo);
+    margin-left: 0.4rem;
+    font-size: 0.75rem;
+    vertical-align: middle;
+}
+
+.paginacion {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    margin: 1rem 0;
+}
+
+/* Detalle del material. */
+.detalle {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+}
+
+.detalle__lateral {
+    display: grid;
+    gap: 1rem;
+}
+
+.detalle__lateral .tarjeta + .tarjeta {
+    margin-top: 0;
+}
+
+.detalle .tarjeta + .tarjeta {
+    margin-top: 0;
+}
+
+.detalle__precio {
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+}
+
+.detalle__descripcion {
+    white-space: pre-line;
+}
+
+/* Lista de datos con su denominación. */
+.datos {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 0.4rem 1rem;
+    margin: 1rem 0;
+}
+
+.datos dt {
+    color: var(--color-texto-suave);
+}
+
+.datos dd {
+    margin: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.dialogo ul {
+    padding-left: 1.25rem;
+    margin: 0;
+}
+
+@media (max-width: 900px) {
+    .busqueda,
+    .detalle {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .resultado {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .resultado__esquema {
+        max-width: 220px;
+    }
+}

@@ -6,6 +6,7 @@
 
 const NUMERO = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 2 });
 const FECHA = new Intl.DateTimeFormat('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' });
+const PRECIO = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' });
 const FECHA_HORA = new Intl.DateTimeFormat('es-ES', {
     day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
 });
@@ -19,6 +20,15 @@ export function formatearNumero(valor) {
 /** Dimensiones de una pieza: «1250 × 600 × 8 mm». */
 export function formatearDimensiones({ largoMm, anchoMm, espesorMm }) {
     return `${formatearNumero(largoMm)} × ${formatearNumero(anchoMm)} × ${formatearNumero(espesorMm)} mm`;
+}
+
+/**
+ * Precio de un anuncio: «1.250,00 €». Un precio de cero corresponde a una
+ * cesión gratuita, que la plataforma admite (apartado 5.2.10).
+ */
+export function formatearPrecio(valor) {
+    if (valor === null || valor === undefined) return '';
+    return Number(valor) === 0 ? 'Cesión gratuita' : PRECIO.format(Number(valor));
 }
 
 /** Fecha ISO → «05/12/2026». */

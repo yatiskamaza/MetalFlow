@@ -4,6 +4,7 @@ import { RouterProvider } from 'react-router';
 import ProveedorSesion from './autenticacion/ProveedorSesion.jsx';
 import { enrutador } from './rutas.jsx';
 import './estilos/global.css';
+import './estilos/catalogo.css';
 
 createRoot(document.getElementById('raiz')).render(
     <StrictMode>

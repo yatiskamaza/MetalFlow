@@ -15,12 +15,16 @@ const LADO_MINIMO = 6;
  *
  * Sustituye a la fotografía del material, que el diseño descartó: la
  * proporción entre la dimensión mayor y la menor se aprecia de un vistazo y
- * no depende de que la empresa disponga de imágenes. Se representa la vista
- * en planta con sus cotas, y el espesor se indica como texto porque, a la
- * escala de la planta, no sería perceptible.
+ * no depende de que la empresa disponga de imágenes. Se representa
+ * la vista en planta con sus cotas, y el espesor se indica como texto porque,
+ * a la escala de la planta, no sería perceptible.
  *
  * Para los lectores de pantalla, el dibujo se describe mediante su texto
  * alternativo con las tres medidas.
+ *
+ * La variante compacta, empleada en los listados, dibuja solo la silueta de la
+ * pieza: a ese tamaño las cotas no serían legibles, y las medidas figuran ya
+ * como texto junto al dibujo.
  */
 export default function EsquemaDimensional({ largoMm, anchoMm, espesorMm, compacto = false }) {
     // Identificador propio de cada esquema, para que varios en la misma página
@@ -59,11 +63,28 @@ export default function EsquemaDimensional({ largoMm, anchoMm, espesorMm, compac
     const textoEspesor = espesor > 0 ? `Espesor: ${formatearNumero(espesor)} mm` : 'Espesor sin indicar';
     const descripcion = `Esquema de la pieza: ${textoMayor} de dimensión mayor, ${textoMenor} de dimensión menor. ${textoEspesor}.`;
 
+    if (compacto) {
+        const margen = 4;
+        return (
+            <figure className="esquema esquema--compacto">
+                <svg
+                    viewBox={`0 0 ${ANCHO_UTIL + margen * 2} ${altoDibujo + margen * 2}`}
+                    role="img"
+                    aria-label={descripcion}
+                    className="esquema__dibujo"
+                >
+                    <rect x={margen + (ANCHO_UTIL - anchoDibujo) / 2} y={margen} width={anchoDibujo} height={altoDibujo}
+                          className="esquema__pieza" rx="1" />
+                </svg>
+            </figure>
+        );
+    }
+
     const yCotaMayor = y - 14;
     const xCotaMenor = x + anchoDibujo + 14;
 
     return (
-        <figure className={`esquema${compacto ? ' esquema--compacto' : ''}`}>
+        <figure className="esquema">
             <svg
                 viewBox={`0 0 ${ANCHO_LIENZO} ${altoLienzo}`}
                 role="img"
