@@ -5,6 +5,7 @@ import Plantilla from './componentes/Plantilla.jsx';
 import { SECCIONES } from './navegacion.js';
 import PaginaCatalogo from './paginas/comprador/PaginaCatalogo.jsx';
 import PaginaDetalleMaterial from './paginas/comprador/PaginaDetalleMaterial.jsx';
+import PaginaMisReservas from './paginas/comprador/PaginaMisReservas.jsx';
 import PaginaInicio from './paginas/comun/PaginaInicio.jsx';
 import PaginaNoEncontrada from './paginas/comun/PaginaNoEncontrada.jsx';
 import PaginaPendiente from './paginas/comun/PaginaPendiente.jsx';
@@ -12,6 +13,7 @@ import PaginaCargas from './paginas/proveedor/PaginaCargas.jsx';
 import PaginaFormularioItem from './paginas/proveedor/PaginaFormularioItem.jsx';
 import PaginaInformeCarga from './paginas/proveedor/PaginaInformeCarga.jsx';
 import PaginaInventario from './paginas/proveedor/PaginaInventario.jsx';
+import PaginaReservasRecibidas from './paginas/proveedor/PaginaReservasRecibidas.jsx';
 import PaginaAcceso from './paginas/publico/PaginaAcceso.jsx';
 import PaginaRegistro from './paginas/publico/PaginaRegistro.jsx';
 
@@ -23,7 +25,9 @@ import PaginaRegistro from './paginas/publico/PaginaRegistro.jsx';
 const paginasPorRuta = {
     '/inventario': PaginaInventario,
     '/cargas': PaginaCargas,
-    '/catalogo': PaginaCatalogo
+    '/catalogo': PaginaCatalogo,
+    '/mis-reservas': PaginaMisReservas,
+    '/reservas-recibidas': PaginaReservasRecibidas
 };
 
 /**

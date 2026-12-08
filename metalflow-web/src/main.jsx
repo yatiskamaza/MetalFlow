@@ -5,6 +5,7 @@ import ProveedorSesion from './autenticacion/ProveedorSesion.jsx';
 import { enrutador } from './rutas.jsx';
 import './estilos/global.css';
 import './estilos/catalogo.css';
+import './estilos/reservas.css';
 
 createRoot(document.getElementById('raiz')).render(
     <StrictMode>
