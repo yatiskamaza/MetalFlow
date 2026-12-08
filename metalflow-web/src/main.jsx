@@ -6,6 +6,7 @@ import { enrutador } from './rutas.jsx';
 import './estilos/global.css';
 import './estilos/catalogo.css';
 import './estilos/reservas.css';
+import './estilos/anuncios.css';
 
 createRoot(document.getElementById('raiz')).render(
     <StrictMode>

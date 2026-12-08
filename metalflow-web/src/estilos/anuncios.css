@@ -1,0 +1,68 @@
+/* ------------------------------------------------------------------------ */
+/* Entrega 6: anuncios                                                       */
+/* ------------------------------------------------------------------------ */
+
+/* Anuncio publicado. El retirado reutiliza la etiqueta gris del inventario. */
+.etiqueta--publicado {
+    color: var(--color-exito);
+    background: var(--color-exito-fondo);
+}
+
+/* Los botones de opción conservan su tamaño cuando el texto que los acompaña
+   ocupa varias líneas, como ocurre en pantallas estrechas. Afecta a todas las
+   casillas de la aplicación. */
+.casilla input {
+    flex-shrink: 0;
+}
+
+/* Área de texto de varias líneas. */
+.campo__control--texto {
+    resize: vertical;
+    min-height: 7rem;
+    line-height: 1.5;
+}
+
+/* Material fijo en la modificación de un anuncio. */
+.anuncio-material {
+    margin: 0;
+}
+
+/* El campo de precio se sangra bajo la opción «Venta» a la que pertenece. */
+.anuncio-precio {
+    margin-left: 1.65rem;
+    max-width: 16rem;
+}
+
+/* Vista previa de la información comercial. */
+.vista-anuncio {
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio);
+    padding: 1rem;
+    background: var(--color-fondo);
+}
+
+.vista-anuncio p {
+    margin: 0;
+}
+
+.vista-anuncio__material {
+    font-size: 0.875rem;
+    color: var(--color-texto-suave);
+}
+
+.vista-anuncio__precio {
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin-top: 0.5rem !important;
+}
+
+.vista-anuncio__titulo {
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.vista-anuncio__descripcion {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    margin-top: 0.5rem !important;
+}

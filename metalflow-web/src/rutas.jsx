@@ -9,7 +9,9 @@ import PaginaMisReservas from './paginas/comprador/PaginaMisReservas.jsx';
 import PaginaInicio from './paginas/comun/PaginaInicio.jsx';
 import PaginaNoEncontrada from './paginas/comun/PaginaNoEncontrada.jsx';
 import PaginaPendiente from './paginas/comun/PaginaPendiente.jsx';
+import PaginaAnuncios from './paginas/proveedor/PaginaAnuncios.jsx';
 import PaginaCargas from './paginas/proveedor/PaginaCargas.jsx';
+import PaginaFormularioAnuncio from './paginas/proveedor/PaginaFormularioAnuncio.jsx';
 import PaginaFormularioItem from './paginas/proveedor/PaginaFormularioItem.jsx';
 import PaginaInformeCarga from './paginas/proveedor/PaginaInformeCarga.jsx';
 import PaginaInventario from './paginas/proveedor/PaginaInventario.jsx';
@@ -25,6 +27,7 @@ import PaginaRegistro from './paginas/publico/PaginaRegistro.jsx';
 const paginasPorRuta = {
     '/inventario': PaginaInventario,
     '/cargas': PaginaCargas,
+    '/anuncios': PaginaAnuncios,
     '/catalogo': PaginaCatalogo,
     '/mis-reservas': PaginaMisReservas,
     '/reservas-recibidas': PaginaReservasRecibidas
@@ -38,6 +41,8 @@ const rutasSinMenu = [
     { path: '/inventario/nuevo', rol: ROLES.PROVEEDOR, Pagina: PaginaFormularioItem },
     { path: '/inventario/:id/editar', rol: ROLES.PROVEEDOR, Pagina: PaginaFormularioItem },
     { path: '/cargas/:id', rol: ROLES.PROVEEDOR, Pagina: PaginaInformeCarga },
+    { path: '/anuncios/nuevo', rol: ROLES.PROVEEDOR, Pagina: PaginaFormularioAnuncio },
+    { path: '/anuncios/:id/editar', rol: ROLES.PROVEEDOR, Pagina: PaginaFormularioAnuncio },
     { path: '/catalogo/:id', rol: ROLES.COMPRADOR, Pagina: PaginaDetalleMaterial }
 ];
 
