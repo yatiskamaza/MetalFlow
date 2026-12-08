@@ -14,6 +14,13 @@ namespace MetalFlow.Dominio.Entidades;
 /// partes; se cancela, cuando alguna de ellas desiste; o expira, cuando
 /// transcurre su vigencia sin que ninguna de las dos cosas ocurra.
 ///
+/// La confirmación y la cancelación solo proceden mientras la reserva se
+/// encuentra en vigor. Una vez transcurrida su vigencia, el único desenlace
+/// posible es la expiración, aunque el proceso periódico no la haya
+/// practicado todavía. Así, el proceso periódico, que solo actúa sobre
+/// reservas vencidas, y las operaciones de las partes, que solo actúan sobre
+/// reservas vigentes, nunca concurren sobre una misma reserva.
+///
 /// Cada transición determina necesariamente la del ítem reservado, por lo
 /// que ambas se practican de forma conjunta: los métodos de transición
 /// reciben el ítem y operan sobre él. De este modo resulta imposible
@@ -52,7 +59,8 @@ public class Reserva
     /// Deja constancia de que la operación se ha perfeccionado entre las
     /// partes, y retira el material del catálogo por haber sido transmitido.
     ///
-    /// Corresponde a la empresa proveedora, que es quien entrega el material.
+    /// Corresponde a la empresa proveedora, que es quien entrega el material,
+    /// y solo procede mientras la reserva se encuentra en vigor.
     /// </summary>
     public void Confirmar(ItemInventario item)
     {
@@ -61,6 +69,10 @@ public class Reserva
         if (Estado != EstadoReserva.Pendiente)
             throw new InvalidOperationException(
                 "Solo puede confirmarse una reserva pendiente.");
+
+        if (HaVencido())
+            throw new InvalidOperationException(
+                "La reserva ha vencido y ya no puede confirmarse.");
 
         Estado = EstadoReserva.Confirmada;
         item.RetirarPorVenta();
@@ -72,7 +84,8 @@ public class Reserva
     /// Resulta accesible a ambas partes: la compradora puede desistir y la
     /// proveedora puede haber dispuesto del material entretanto. No procede,
     /// en cambio, sobre una reserva ya confirmada, por cuanto el material ha
-    /// sido transmitido.
+    /// sido transmitido, ni sobre una reserva vencida, cuyo desenlace es la
+    /// expiración.
     /// </summary>
     /// <param name="propietarioHabilitado">
     /// Situación de la empresa propietaria del material, que determina si este
@@ -85,6 +98,10 @@ public class Reserva
         if (Estado != EstadoReserva.Pendiente)
             throw new InvalidOperationException(
                 "Solo puede cancelarse una reserva pendiente.");
+
+        if (HaVencido())
+            throw new InvalidOperationException(
+                "La reserva ha vencido y ya no puede cancelarse.");
 
         Estado = EstadoReserva.Cancelada;
         item.Liberar(propietarioHabilitado);
@@ -120,6 +137,10 @@ public class Reserva
     /// </summary>
     public bool EstaActiva() => Estado == EstadoReserva.Pendiente;
 
+    /// <summary>
+    /// Una reserva ha vencido cuando, estando pendiente, ha transcurrido su
+    /// vigencia. Puede figurar así hasta que el proceso periódico la expire.
+    /// </summary>
     public bool HaVencido() => Estado == EstadoReserva.Pendiente
                                && FechaExpiracion <= DateTime.UtcNow;
 
