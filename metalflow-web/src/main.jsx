@@ -9,6 +9,7 @@ import './estilos/reservas.css';
 import './estilos/anuncios.css';
 import './estilos/administracion.css';
 import './estilos/perfil.css';
+import './estilos/accesibilidad.css';
 
 createRoot(document.getElementById('raiz')).render(
     <StrictMode>

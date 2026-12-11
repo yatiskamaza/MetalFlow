@@ -217,7 +217,7 @@ export default function PaginaCargas() {
                 )}
 
                 {!cargandoHistorial && !errorHistorial && cargas.length > 0 && (
-                    <div className="tabla-contenedor" role="region" aria-label="Historial de cargas" tabIndex={0}>
+                    <div className="tabla-contenedor" role="region" aria-label="Tabla de cargas realizadas" tabIndex={0}>
                         <table className="tabla">
                             <caption className="solo-lector">Cargas realizadas por su empresa, de la más reciente a la más antigua.</caption>
                             <thead>
@@ -243,7 +243,7 @@ export default function PaginaCargas() {
                                     <td>
                                         <div className="tabla__acciones">
                                             <Link to={`/cargas/${carga.id}`} className="boton boton--pequeno"
-                                                  aria-label={`Ver el informe de ${carga.nombreArchivo}, ${formatearFechaHora(carga.fechaCarga)}`}>
+                                                  aria-label={`Ver informe de ${carga.nombreArchivo}, ${formatearFechaHora(carga.fechaCarga)}`}>
                                                 Ver informe
                                             </Link>
                                         </div>

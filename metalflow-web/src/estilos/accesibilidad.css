@@ -1,0 +1,11 @@
+/* ------------------------------------------------------------------------ */
+/* Ajustes derivados de la revisión de accesibilidad              */
+/* ------------------------------------------------------------------------ */
+
+/* El indicador de foco general (global.css) emplea el color de marca, que
+   coincide con el fondo de la cabecera. Sobre ella el indicador se dibuja en
+   blanco, de modo que el foco del teclado siga siendo visible en el logotipo,
+   en «Mi empresa» y en «Cerrar sesión» (WCAG 2.4.7). */
+.cabecera :focus-visible {
+    outline-color: #ffffff;
+}

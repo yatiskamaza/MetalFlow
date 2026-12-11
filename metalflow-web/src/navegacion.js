@@ -9,8 +9,9 @@ import { ROLES } from './autenticacion/roles.js';
  * varios roles ve todos los grupos que le corresponden: es el caso de la
  * empresa que vende sus excedentes y adquiere los de otras (apartado 4.5.2).
  *
- * El campo «entrega» identifica el incremento del desarrollo en que se
- * implementa cada sección; hasta entonces la ruta muestra un aviso provisional.
+ * El campo «casoDeUso» documenta el caso o los casos de uso que materializa
+ * cada sección (Tabla 17), de modo que la correspondencia entre la interfaz y
+ * el modelo funcional quede registrada en el propio código.
  */
 export const SECCIONES = [
     {
@@ -21,29 +22,25 @@ export const SECCIONES = [
                 ruta: '/inventario',
                 texto: 'Mi inventario',
                 descripcion: 'Alta, edición y baja de las piezas de su inventario.',
-                casoDeUso: 'CU-04',
-                entrega: 2
+                casoDeUso: 'CU-04'
             },
             {
                 ruta: '/cargas',
                 texto: 'Carga masiva',
                 descripcion: 'Incorporación del inventario desde un archivo CSV e informe de incidencias.',
-                casoDeUso: 'CU-03, CU-05',
-                entrega: 3
+                casoDeUso: 'CU-03, CU-05'
             },
             {
                 ruta: '/anuncios',
                 texto: 'Mis anuncios',
                 descripcion: 'Información comercial asociada a su material: título, descripción y precio.',
-                casoDeUso: 'CU-06',
-                entrega: 6
+                casoDeUso: 'CU-06'
             },
             {
                 ruta: '/reservas-recibidas',
                 texto: 'Reservas recibidas',
                 descripcion: 'Reservas formalizadas sobre su material, con su confirmación o cancelación.',
-                casoDeUso: 'CU-09',
-                entrega: 5
+                casoDeUso: 'CU-09'
             }
         ]
     },
@@ -55,15 +52,13 @@ export const SECCIONES = [
                 ruta: '/catalogo',
                 texto: 'Buscar material',
                 descripcion: 'Búsqueda paramétrica por material y dimensiones de la pieza.',
-                casoDeUso: 'CU-07, CU-08',
-                entrega: 4
+                casoDeUso: 'CU-07, CU-08'
             },
             {
                 ruta: '/mis-reservas',
                 texto: 'Mis reservas',
                 descripcion: 'Reservas formalizadas por su empresa y datos de contacto de la proveedora.',
-                casoDeUso: 'CU-09',
-                entrega: 5
+                casoDeUso: 'CU-09'
             }
         ]
     },
@@ -75,29 +70,25 @@ export const SECCIONES = [
                 ruta: '/administracion/empresas',
                 texto: 'Empresas',
                 descripcion: 'Verificación de las empresas registradas.',
-                casoDeUso: 'CU-10',
-                entrega: 7
+                casoDeUso: 'CU-10'
             },
             {
                 ruta: '/administracion/cuentas',
                 texto: 'Cuentas',
                 descripcion: 'Desactivación y reactivación de las cuentas de acceso.',
-                casoDeUso: 'CU-11',
-                entrega: 7
+                casoDeUso: 'CU-11'
             },
             {
                 ruta: '/administracion/anuncios',
                 texto: 'Anuncios',
                 descripcion: 'Revisión del contenido de los anuncios publicados y retirada de los inadecuados.',
-                casoDeUso: 'CU-11',
-                entrega: 7
+                casoDeUso: 'CU-11'
             },
             {
                 ruta: '/administracion/reservas',
                 texto: 'Supervisión de reservas',
                 descripcion: 'Relación de las reservas de la plataforma y su desenlace.',
-                casoDeUso: 'CU-11',
-                entrega: 7
+                casoDeUso: 'CU-11'
             }
         ]
     }

@@ -364,16 +364,16 @@ function TarjetaReserva({ reserva, situacion, ahora, esProveedora, onCancelar, o
             )}
 
             <div className="reserva__cuerpo">
-                <section aria-label="Datos de la reserva">
+                <div>
                     <h3 className="reserva__subtitulo">Reserva</h3>
                     <dl className="datos">
                         <dt>Formalizada</dt><dd>{formatearFechaHora(reserva.fechaReserva)}</dd>
                         <dt>{activa ? 'Vence' : 'Vencimiento'}</dt><dd>{formatearFechaHora(reserva.fechaExpiracion)}</dd>
                         {reserva.ubicacion && (<><dt>Ubicación</dt><dd>{reserva.ubicacion}</dd></>)}
                     </dl>
-                </section>
+                </div>
 
-                <section aria-label={`${contraparte.titulo}: datos de contacto`}>
+                <div>
                     <h3 className="reserva__subtitulo">{contraparte.titulo}</h3>
                     <dl className="datos">
                         <dt>Empresa</dt><dd>{contraparte.empresa}</dd>
@@ -389,7 +389,7 @@ function TarjetaReserva({ reserva, situacion, ahora, esProveedora, onCancelar, o
                             </>
                         )}
                     </dl>
-                </section>
+                </div>
             </div>
 
             {activa && (

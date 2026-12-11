@@ -276,8 +276,9 @@ export default function PaginaRegistro() {
                             Los datos se tratan para prestar el servicio de la plataforma. La razón social y la
                             localidad son visibles para las empresas usuarias; los datos de contacto comercial solo
                             se facilitan a la otra parte de una reserva formalizada, y el identificador fiscal, la
-                            dirección y el correo de acceso únicamente al administrador. Puede ejercer sus derechos
-                            de acceso, rectificación y supresión dirigiéndose al administrador de la plataforma.
+                            dirección y el correo de acceso únicamente al administrador. Una vez registrada, la
+                            empresa puede consultar y rectificar sus datos desde «Mi empresa»; el ejercicio de los
+                            demás derechos y la solicitud de baja se dirigen al administrador de la plataforma.
                         </p>
 
                         <button type="submit" className="boton boton--principal" disabled={enviando}>

@@ -12,7 +12,6 @@ import PaginaDetalleMaterial from './paginas/comprador/PaginaDetalleMaterial.jsx
 import PaginaMisReservas from './paginas/comprador/PaginaMisReservas.jsx';
 import PaginaInicio from './paginas/comun/PaginaInicio.jsx';
 import PaginaNoEncontrada from './paginas/comun/PaginaNoEncontrada.jsx';
-import PaginaPendiente from './paginas/comun/PaginaPendiente.jsx';
 import PaginaPerfil from './paginas/comun/PaginaPerfil.jsx';
 import PaginaAnuncios from './paginas/proveedor/PaginaAnuncios.jsx';
 import PaginaCargas from './paginas/proveedor/PaginaCargas.jsx';
@@ -25,9 +24,8 @@ import PaginaAcceso from './paginas/publico/PaginaAcceso.jsx';
 import PaginaRegistro from './paginas/publico/PaginaRegistro.jsx';
 
 /**
- * Página principal de cada sección del menú, por ruta. Las secciones que aún
- * no figuran aquí muestran el aviso provisional de la entrega en que se
- * incorporan.
+ * Página principal de cada sección del menú, por ruta. Toda sección declarada
+ * en la navegación ha de figurar aquí.
  */
 const paginasPorRuta = {
     '/inventario': PaginaInventario,
@@ -75,7 +73,7 @@ const rutasDeSecciones = SECCIONES.flatMap((seccion) =>
             path: enlace.ruta,
             element: (
                 <RutaProtegida roles={[seccion.rol]}>
-                    {Pagina ? <Pagina /> : <PaginaPendiente seccion={enlace} />}
+                    <Pagina />
                 </RutaProtegida>
             )
         };
