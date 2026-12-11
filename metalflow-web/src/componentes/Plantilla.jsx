@@ -8,6 +8,10 @@ import { seccionesDe } from '../navegacion.js';
  * identificación de la cuenta, menú construido a partir de los roles y
  * contenido de la página.
  *
+ * El acceso al perfil de la empresa (CU-12) se sitúa en la cabecera, junto a
+ * la identificación de la cuenta, y no en el menú: no pertenece a ninguno de
+ * los dos roles comerciales, sino a la empresa como tal.
+ *
  * Al cambiar de página, el foco se traslada al contenido principal, de modo
  * que el usuario de lector de pantalla no tenga que recorrer de nuevo la
  * cabecera y el menú para conocer la página a la que ha llegado.
@@ -45,6 +49,9 @@ export default function Plantilla() {
               <span aria-hidden="true"> · </span>
                 {sesion.nombre}
             </span>
+                        {esCuentaDeEmpresa && (
+                            <Link to="/perfil" className="boton boton--claro">Mi empresa</Link>
+                        )}
                         <button type="button" className="boton boton--claro" onClick={() => cerrarSesion()}>
                             Cerrar sesión
                         </button>

@@ -47,6 +47,18 @@ export default function ProveedorSesion({ children }) {
         setMotivoCierre(null);
     }, []);
 
+    // Actualiza datos de presentación de la sesión, como el nombre de la
+    // persona responsable tras modificarlo en el perfil (CU-12). El token y los
+    // roles no cambian.
+    const actualizarSesion = useCallback((cambios) => {
+        setSesion((actual) => {
+            if (!actual) return actual;
+            const nueva = { ...actual, ...cambios };
+            guardarSesion(nueva);
+            return nueva;
+        });
+    }, []);
+
     // La API avisa a través del cliente HTTP cuando rechaza el token.
     useEffect(() => {
         registrarAlCaducarSesion(() => cerrarSesion('caducada'));
@@ -73,9 +85,10 @@ export default function ProveedorSesion({ children }) {
         motivoCierre,
         tieneRol: (rol) => Boolean(sesion?.roles?.includes(rol)),
         iniciarSesion,
+        actualizarSesion,
         cerrarSesion,
         descartarMotivoCierre: () => setMotivoCierre(null)
-    }), [sesion, motivoCierre, iniciarSesion, cerrarSesion]);
+    }), [sesion, motivoCierre, iniciarSesion, actualizarSesion, cerrarSesion]);
 
     return <ContextoSesion.Provider value={valor}>{children}</ContextoSesion.Provider>;
 }

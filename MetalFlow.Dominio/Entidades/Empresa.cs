@@ -51,4 +51,33 @@ public class Empresa
 
     /// <summary>Habilita a la empresa para publicar y reservar material (CU-10, RD-02).</summary>
     public void Verificar() => Verificada = true;
+
+    /// <summary>
+    /// Actualiza el domicilio y el contacto comercial de la empresa (CU-12).
+    ///
+    /// El identificador fiscal y la razón social quedan excluidos: constituyen
+    /// la identidad de la entidad que el administrador contrasta en la
+    /// verificación (CU-10), y su modificación por la propia empresa privaría
+    /// de efecto a dicha verificación. El domicilio y el contacto, en cambio,
+    /// son datos operativos que varían con la actividad ordinaria —un traslado
+    /// de nave, el relevo de la persona que atiende el buzón comercial— y cuya
+    /// vigencia condiciona el funcionamiento de la plataforma: la localidad
+    /// interviene en la búsqueda por proximidad (RD-07) y el contacto es el
+    /// canal que se revela a la contraparte de una reserva (RD-06).
+    /// </summary>
+    public void ActualizarDatosDeContacto(string direccion, string localidad,
+                                          string emailContacto, string? telefonoContacto)
+    {
+        if (string.IsNullOrWhiteSpace(direccion))
+            throw new ArgumentException("La dirección es obligatoria.", nameof(direccion));
+        if (string.IsNullOrWhiteSpace(localidad))
+            throw new ArgumentException("La localidad es obligatoria.", nameof(localidad));
+        if (string.IsNullOrWhiteSpace(emailContacto))
+            throw new ArgumentException("El correo de contacto es obligatorio.", nameof(emailContacto));
+
+        Direccion = direccion.Trim();
+        Localidad = localidad.Trim();
+        EmailContacto = emailContacto.Trim().ToLowerInvariant();
+        TelefonoContacto = string.IsNullOrWhiteSpace(telefonoContacto) ? null : telefonoContacto.Trim();
+    }
 }

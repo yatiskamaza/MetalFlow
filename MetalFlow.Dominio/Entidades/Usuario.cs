@@ -82,4 +82,42 @@ public class Usuario
 
         Activo = true;
     }
+
+    /// <summary>
+    /// Sustituye el nombre de la persona responsable de la cuenta (CU-12),
+    /// como ocurre cuando la persona que la atendía deja la empresa.
+    /// </summary>
+    public void CambiarNombre(string nombre)
+    {
+        if (string.IsNullOrWhiteSpace(nombre))
+            throw new ArgumentException("El nombre de la persona responsable es obligatorio.", nameof(nombre));
+
+        Nombre = nombre.Trim();
+    }
+
+    /// <summary>
+    /// Sustituye el correo de acceso (CU-12). La unicidad del nuevo correo la
+    /// comprueba el servicio y la garantiza el índice único de la base de
+    /// datos; la confirmación de la contraseña vigente, el servicio.
+    /// </summary>
+    public void CambiarEmail(string email)
+    {
+        if (string.IsNullOrWhiteSpace(email))
+            throw new ArgumentException("El correo de acceso es obligatorio.", nameof(email));
+
+        Email = email.Trim().ToLowerInvariant();
+    }
+
+    /// <summary>
+    /// Sustituye la contraseña (CU-12). La entidad recibe la contraseña ya
+    /// derivada: el dominio no conoce el algoritmo de derivación, que reside
+    /// en la infraestructura (apartado 4.2).
+    /// </summary>
+    public void CambiarContrasena(string passwordHash)
+    {
+        if (string.IsNullOrWhiteSpace(passwordHash))
+            throw new ArgumentException("La contraseña derivada es obligatoria.", nameof(passwordHash));
+
+        PasswordHash = passwordHash;
+    }
 }

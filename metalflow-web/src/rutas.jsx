@@ -13,6 +13,7 @@ import PaginaMisReservas from './paginas/comprador/PaginaMisReservas.jsx';
 import PaginaInicio from './paginas/comun/PaginaInicio.jsx';
 import PaginaNoEncontrada from './paginas/comun/PaginaNoEncontrada.jsx';
 import PaginaPendiente from './paginas/comun/PaginaPendiente.jsx';
+import PaginaPerfil from './paginas/comun/PaginaPerfil.jsx';
 import PaginaAnuncios from './paginas/proveedor/PaginaAnuncios.jsx';
 import PaginaCargas from './paginas/proveedor/PaginaCargas.jsx';
 import PaginaFormularioAnuncio from './paginas/proveedor/PaginaFormularioAnuncio.jsx';
@@ -54,6 +55,19 @@ const rutasSinMenu = [
     { path: '/catalogo/:id', rol: ROLES.COMPRADOR, Pagina: PaginaDetalleMaterial }
 ];
 
+/**
+ * Perfil de la empresa (CU-12), común a los dos roles de empresa y vedado al
+ * administrador, que carece de empresa.
+ */
+const rutaPerfil = {
+    path: '/perfil',
+    element: (
+        <RutaProtegida roles={[ROLES.PROVEEDOR, ROLES.COMPRADOR]}>
+            <PaginaPerfil />
+        </RutaProtegida>
+    )
+};
+
 const rutasDeSecciones = SECCIONES.flatMap((seccion) =>
     seccion.enlaces.map((enlace) => {
         const Pagina = paginasPorRuta[enlace.ruta];
@@ -90,7 +104,8 @@ export const enrutador = createBrowserRouter([
         children: [
             { index: true, element: <PaginaInicio /> },
             ...rutasDeSecciones,
-            ...rutasAdicionales
+            ...rutasAdicionales,
+            rutaPerfil
         ]
     },
     { path: '*', element: <PaginaNoEncontrada /> }
