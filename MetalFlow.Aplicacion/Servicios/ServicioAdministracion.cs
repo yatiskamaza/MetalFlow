@@ -8,8 +8,8 @@ namespace MetalFlow.Aplicacion.Servicios;
 
 /// <summary>
 /// Orquesta los casos de uso reservados al administrador de la plataforma: la
-/// verificación de empresas (CU-10) y la gestión de cuentas y supervisión de
-/// reservas (CU-11).
+/// verificación de empresas (CU-10) y la gestión de cuentas, la supervisión de
+/// reservas y la moderación de anuncios (CU-11).
 ///
 /// A diferencia de los restantes servicios, sus operaciones no reciben el
 /// identificador de una empresa solicitante ni comprueban pertenencia alguna:
@@ -42,18 +42,15 @@ public class ServicioAdministracion
             ? await _unidadDeTrabajo.Empresas.BuscarAsync(e => !e.Verificada, ct)
             : await _unidadDeTrabajo.Empresas.ListarAsync(ct);
 
-        // El recuento de inventario se resuelve en una consulta independiente
-        // por cada empresa. Resulta admisible en el volumen previsto para el
-        // prototipo; un catálogo de mayor tamaño aconsejaría una consulta
-        // agregada única.
+        // El recuento del material en catálogo se resuelve en una consulta
+        // independiente por cada empresa. Resulta admisible en el volumen
+        // previsto para el prototipo; un catálogo de mayor tamaño aconsejaría
+        // una consulta agregada única.
         var resultado = new List<EmpresaDto>();
 
         foreach (var empresa in empresas.OrderBy(e => e.Verificada).ThenBy(e => e.FechaAlta))
         {
-            var items = await _unidadDeTrabajo.Items.BuscarAsync(
-                i => i.EmpresaId == empresa.Id, ct);
-
-            resultado.Add(Proyectar(empresa, items.Count));
+            resultado.Add(Proyectar(empresa, await ContarEnCatalogoAsync(empresa.Id, ct)));
         }
 
         return resultado;
@@ -65,10 +62,19 @@ public class ServicioAdministracion
         var empresa = await _unidadDeTrabajo.Empresas.ObtenerPorIdAsync(empresaId, ct)
             ?? throw new ExcepcionNoEncontrado("La empresa solicitada no existe.");
 
-        var items = await _unidadDeTrabajo.Items.BuscarAsync(
-            i => i.EmpresaId == empresaId, ct);
+        return Proyectar(empresa, await ContarEnCatalogoAsync(empresaId, ct));
+    }
 
-        return Proyectar(empresa, items.Count);
+    /// <summary>
+    /// Ítems de la empresa que figuran en el catálogo, es decir, los
+    /// disponibles. Los reservados y los retirados no se computan.
+    /// </summary>
+    private async Task<int> ContarEnCatalogoAsync(Guid empresaId, CancellationToken ct)
+    {
+        var disponibles = await _unidadDeTrabajo.Items.BuscarAsync(
+            i => i.EmpresaId == empresaId && i.Estado == EstadoItem.Disponible, ct);
+
+        return disponibles.Count;
     }
 
     /// <summary>
@@ -244,6 +250,81 @@ public class ServicioAdministracion
             EmpresaProveedora = r.Item?.Empresa?.RazonSocial ?? string.Empty,
             EmpresaCompradora = r.EmpresaCompradora?.RazonSocial ?? string.Empty
         }).ToList();
+    }
+
+    // -----------------------------------------------------------------------
+    // CU-11, FA2. Moderación de anuncios
+    // -----------------------------------------------------------------------
+
+    /// <summary>
+    /// Anuncios publicados, del más reciente al más antiguo, para la revisión
+    /// de su contenido. El título y la descripción del anuncio constituyen el
+    /// único texto libre que el catálogo muestra a todas las empresas
+    /// usuarias: los restantes datos del material proceden del catálogo de
+    /// materiales o son numéricos, y los de la empresa han sido contrastados en
+    /// su verificación (CU-10).
+    ///
+    /// Se incluyen también los anuncios de material reservado, que no figuran
+    /// en el catálogo mientras dure la reserva pero volverán a mostrarse si
+    /// esta concluye sin confirmarse.
+    /// </summary>
+    public async Task<IReadOnlyList<AnuncioSupervisionDto>> ListarAnunciosAsync(
+        CancellationToken ct = default)
+    {
+        var anuncios = await _unidadDeTrabajo.Anuncios.BuscarAsync(
+            a => a.Activo, ct,
+            a => a.Item, a => a.Item.Material, a => a.Item.Empresa);
+
+        return anuncios
+            .OrderByDescending(a => a.FechaPublicacion)
+            .Select(a => new AnuncioSupervisionDto
+            {
+                Id = a.Id,
+                Titulo = a.Titulo,
+                Descripcion = a.Descripcion,
+                Precio = a.Precio,
+                FechaPublicacion = a.FechaPublicacion,
+                ItemId = a.ItemId,
+                Designacion = a.Item.Material.Designacion,
+                LargoMm = a.Item.LargoMm,
+                AnchoMm = a.Item.AnchoMm,
+                EspesorMm = a.Item.EspesorMm,
+                EstadoItem = a.Item.Estado.ToString(),
+                EmpresaId = a.Item.EmpresaId,
+                EmpresaProveedora = a.Item.Empresa.RazonSocial,
+                EmailContactoProveedora = a.Item.Empresa.EmailContacto
+            })
+            .ToList();
+    }
+
+    /// <summary>
+    /// CU-11, FA2. Retira del catálogo un anuncio cuyo contenido resulta
+    /// inadecuado.
+    ///
+    /// La retirada se limita a la información comercial: el material sigue
+    /// figurando en el catálogo sin ella, y el anuncio se conserva, como en la
+    /// retirada por la propia empresa (CU-06, FA2). Constituye así una medida
+    /// proporcionada frente a la desactivación de la cuenta, que inhabilita a
+    /// la empresa entera y queda reservada a la reincidencia.
+    /// </summary>
+    public async Task RetirarAnuncioAsync(Guid anuncioId, CancellationToken ct = default)
+    {
+        var anuncio = await _unidadDeTrabajo.Anuncios.ObtenerPorIdAsync(anuncioId, ct)
+            ?? throw new ExcepcionNoEncontrado("El anuncio solicitado no existe.");
+
+        try
+        {
+            anuncio.Despublicar();
+        }
+        catch (InvalidOperationException ex)
+        {
+            // CU-11, excepción E6: el anuncio ya no está publicado, bien porque
+            // la empresa lo ha retirado, bien por otra retirada anterior.
+            throw new ExcepcionConflicto(ex.Message);
+        }
+
+        _unidadDeTrabajo.Anuncios.Actualizar(anuncio);
+        await _unidadDeTrabajo.ConfirmarAsync(ct);
     }
 
     private static CuentaDto ProyectarCuenta(Usuario cuenta) => new()

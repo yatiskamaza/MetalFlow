@@ -3,6 +3,10 @@ import RutaProtegida from './autenticacion/RutaProtegida.jsx';
 import { ROLES } from './autenticacion/roles.js';
 import Plantilla from './componentes/Plantilla.jsx';
 import { SECCIONES } from './navegacion.js';
+import PaginaCuentas from './paginas/administracion/PaginaCuentas.jsx';
+import PaginaEmpresas from './paginas/administracion/PaginaEmpresas.jsx';
+import PaginaModeracionAnuncios from './paginas/administracion/PaginaModeracionAnuncios.jsx';
+import PaginaSupervisionReservas from './paginas/administracion/PaginaSupervisionReservas.jsx';
 import PaginaCatalogo from './paginas/comprador/PaginaCatalogo.jsx';
 import PaginaDetalleMaterial from './paginas/comprador/PaginaDetalleMaterial.jsx';
 import PaginaMisReservas from './paginas/comprador/PaginaMisReservas.jsx';
@@ -30,7 +34,11 @@ const paginasPorRuta = {
     '/anuncios': PaginaAnuncios,
     '/catalogo': PaginaCatalogo,
     '/mis-reservas': PaginaMisReservas,
-    '/reservas-recibidas': PaginaReservasRecibidas
+    '/reservas-recibidas': PaginaReservasRecibidas,
+    '/administracion/empresas': PaginaEmpresas,
+    '/administracion/cuentas': PaginaCuentas,
+    '/administracion/anuncios': PaginaModeracionAnuncios,
+    '/administracion/reservas': PaginaSupervisionReservas
 };
 
 /**

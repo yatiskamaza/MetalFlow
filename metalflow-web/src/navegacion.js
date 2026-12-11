@@ -86,6 +86,13 @@ export const SECCIONES = [
                 entrega: 7
             },
             {
+                ruta: '/administracion/anuncios',
+                texto: 'Anuncios',
+                descripcion: 'Revisión del contenido de los anuncios publicados y retirada de los inadecuados.',
+                casoDeUso: 'CU-11',
+                entrega: 7
+            },
+            {
                 ruta: '/administracion/reservas',
                 texto: 'Supervisión de reservas',
                 descripcion: 'Relación de las reservas de la plataforma y su desenlace.',
@@ -99,4 +106,19 @@ export const SECCIONES = [
 /** Secciones visibles para una sesión, según sus roles. */
 export function seccionesDe(tieneRol) {
     return SECCIONES.filter((seccion) => tieneRol(seccion.rol));
+}
+
+/**
+ * Rol que exige una ruta de la aplicación, o null si basta con estar
+ * autenticado. Las rutas que no figuran en el menú cuelgan de la de su
+ * sección (/inventario/nuevo, /catalogo/:id), por lo que se reconocen por su
+ * prefijo.
+ */
+export function rolRequeridoPara(ruta) {
+    for (const seccion of SECCIONES) {
+        for (const { ruta: base } of seccion.enlaces) {
+            if (ruta === base || ruta.startsWith(`${base}/`)) return seccion.rol;
+        }
+    }
+    return null;
 }

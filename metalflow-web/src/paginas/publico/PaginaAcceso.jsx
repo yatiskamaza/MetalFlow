@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, Navigate, useLocation, useNavigate } from 'react-router';
+import { Link, Navigate, useLocation } from 'react-router';
 import { autenticar } from '../../api/autenticacion.js';
 import { interpretarError } from '../../api/cliente.js';
 import useSesion from '../../autenticacion/useSesion.js';
@@ -8,6 +8,7 @@ import CabeceraPublica from '../../componentes/CabeceraPublica.jsx';
 import CampoTexto from '../../componentes/CampoTexto.jsx';
 import ResumenErrores from '../../componentes/ResumenErrores.jsx';
 import useTituloDocumento from '../../componentes/useTituloDocumento.js';
+import { rolRequeridoPara } from '../../navegacion.js';
 
 const ETIQUETAS = {
     email: 'Correo electrónico',
@@ -34,12 +35,17 @@ function validar({ email, password }) {
  *
  * La pantalla comunica además dos situaciones de llegada: el alta recién
  * registrada (CU-01, paso 7) y la caducidad de la sesión anterior (CU-02, E3).
+ *
+ * Tras autenticarse, el usuario regresa a la página que había solicitado,
+ * siempre que su cuenta disponga del rol que esa página exige. La página de
+ * origen puede proceder de otra cuenta, como ocurre cuando se cierra la sesión
+ * desde una sección y accede después un usuario con otros roles: en tal caso
+ * se le dirige al panel principal.
  */
 export default function PaginaAcceso() {
     useTituloDocumento('Acceso');
 
-    const { autenticado, iniciarSesion, motivoCierre, descartarMotivoCierre } = useSesion();
-    const navegar = useNavigate();
+    const { autenticado, tieneRol, iniciarSesion, motivoCierre, descartarMotivoCierre } = useSesion();
     const ubicacion = useLocation();
 
     const [valores, setValores] = useState({ email: '', password: '' });
@@ -50,7 +56,12 @@ export default function PaginaAcceso() {
     const desde = ubicacion.state?.desde ?? '/';
     const altaRegistrada = ubicacion.state?.altaRegistrada ?? null;
 
-    if (autenticado) return <Navigate to={desde} replace />;
+    // Una vez iniciada la sesión, la propia pantalla redirige al destino.
+    if (autenticado) {
+        const rol = rolRequeridoPara(desde);
+        const destino = !rol || tieneRol(rol) ? desde : '/';
+        return <Navigate to={destino} replace />;
+    }
 
     const cambiar = (campo) => (valor) => setValores((previos) => ({ ...previos, [campo]: valor }));
 
@@ -67,7 +78,6 @@ export default function PaginaAcceso() {
         try {
             const respuesta = await autenticar({ email: valores.email.trim(), password: valores.password });
             iniciarSesion(respuesta);
-            navegar(desde, { replace: true });
         } catch (error) {
             const interpretado = interpretarError(error);
             setErrores(interpretado.errores);

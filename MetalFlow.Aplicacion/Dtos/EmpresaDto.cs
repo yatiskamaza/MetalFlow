@@ -22,9 +22,11 @@ public class EmpresaDto
     public DateTime FechaAlta { get; set; }
 
     /// <summary>
-    /// Número de ítems que la empresa mantiene en su catálogo. Permite al
-    /// administrador advertir el alcance de la actividad de cada entidad sin
-    /// necesidad de consultar su inventario, al que no tiene acceso.
+    /// Número de ítems disponibles de la empresa, que son los que figuran en
+    /// el catálogo. Permite al administrador advertir el alcance de la
+    /// actividad de cada entidad, y comprobar el efecto de la inhabilitación de
+    /// su cuenta, sin necesidad de consultar su inventario, al que no tiene
+    /// acceso.
     /// </summary>
     public int ItemsEnCatalogo { get; set; }
 }

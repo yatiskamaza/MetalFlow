@@ -1,0 +1,89 @@
+/* ------------------------------------------------------------------------ */
+/* Entrega 7: administración                                                 */
+/* ------------------------------------------------------------------------ */
+
+/* Estado de las cuentas. «Pendiente» reutiliza la etiqueta ámbar de las
+   reservas. */
+.etiqueta--activa {
+    color: var(--color-exito);
+    background: var(--color-exito-fondo);
+}
+
+.etiqueta--desactivada {
+    color: var(--color-error);
+    background: var(--color-error-fondo);
+}
+
+/* En las tablas, la etiqueta de empresa verificada se presenta como las demás
+   etiquetas de estado, y no con el tamaño reducido que tiene junto al nombre
+   de la empresa en el catálogo. */
+.tabla .etiqueta--verificada {
+    margin-left: 0;
+    font-size: 0.85rem;
+}
+
+/* Las direcciones de correo largas se parten en lugar de ensanchar la tabla. */
+.tabla__contacto {
+    overflow-wrap: anywhere;
+    min-width: 12rem;
+}
+
+/* Resumen del desenlace de las reservas. */
+.supervision__resumen {
+    background: var(--color-superficie);
+    border: 1px solid var(--color-borde);
+    border-left: 4px solid var(--color-marca);
+    border-radius: 0 var(--radio) var(--radio) 0;
+    padding: 0.75rem 1rem;
+    margin: 0 0 1rem;
+}
+
+/* Moderación de anuncios. */
+.moderacion__buscador {
+    max-width: 28rem;
+    margin-bottom: 0.5rem;
+}
+
+.moderacion {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1rem;
+}
+
+.moderacion .tarjeta {
+    margin-top: 0;
+}
+
+.anuncio-moderado__titulo {
+    font-size: 1.15rem;
+    margin-bottom: 0.25rem;
+    overflow-wrap: anywhere;
+}
+
+.anuncio-moderado p {
+    margin: 0.25rem 0 0;
+}
+
+/* La descripción se muestra íntegra y con sus saltos de línea, tal como la ven
+   las empresas compradoras. */
+.anuncio-moderado__descripcion {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    margin-top: 0.75rem !important;
+    padding: 0.6rem 0.8rem;
+    background: var(--color-fondo);
+    border-radius: var(--radio);
+}
+
+.anuncio-moderado__pie {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-top: 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--color-borde);
+}

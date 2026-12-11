@@ -8,8 +8,8 @@ using Microsoft.AspNetCore.Mvc;
 namespace MetalFlow.API.Controllers;
 
 /// <summary>
-/// Gestión de cuentas y supervisión de reservas por el administrador (CU-11),
-/// conforme al contrato recogido en la Tabla 19.
+/// Gestión de cuentas, supervisión de reservas y moderación de anuncios por el
+/// administrador (CU-11), conforme al contrato recogido en la Tabla 19.
 ///
 /// Todos los extremos quedan reservados al rol de administrador y, como los de
 /// verificación de empresas, no comprueban pertenencia: la legitimación del
@@ -69,4 +69,28 @@ public class UsuariosController : ControllerBase
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> SupervisarReservas(CancellationToken ct)
         => Ok(await _administracion.ListarReservasAsync(ct));
+
+    /// <summary>
+    /// Anuncios publicados, para la revisión de su contenido (CU-11, FA2).
+    /// </summary>
+    [HttpGet("~/api/v1/supervision/anuncios")]
+    [ProducesResponseType(typeof(IReadOnlyList<AnuncioSupervisionDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> SupervisarAnuncios(CancellationToken ct)
+        => Ok(await _administracion.ListarAnunciosAsync(ct));
+
+    /// <summary>
+    /// Retira del catálogo un anuncio de contenido inadecuado (CU-11, FA2). El
+    /// material sigue figurando en el catálogo, sin información comercial.
+    /// </summary>
+    [HttpPatch("~/api/v1/supervision/anuncios/{id:guid}/retirada")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> RetirarAnuncio(Guid id, CancellationToken ct)
+    {
+        await _administracion.RetirarAnuncioAsync(id, ct);
+        return NoContent();
+    }
 }

@@ -7,6 +7,7 @@ import './estilos/global.css';
 import './estilos/catalogo.css';
 import './estilos/reservas.css';
 import './estilos/anuncios.css';
+import './estilos/administracion.css';
 
 createRoot(document.getElementById('raiz')).render(
     <StrictMode>
