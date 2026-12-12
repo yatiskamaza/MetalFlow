@@ -72,6 +72,7 @@ public class ServicioMicroETL
 
     private const decimal DimensionMinimaMm = 0.01m;
     private const decimal DimensionMaximaMm = 99999.99m;
+    private const decimal PesoMinimoKg = 0.01m;
     private const decimal PesoMaximoKg = 9999999.99m;
     private const int LongitudMaximaUbicacion = 100;
 
@@ -402,11 +403,22 @@ public class ServicioMicroETL
                 Registrar(ColumnaPeso, textoPeso, ErrorFormato,
                     "El peso no es un número válido. Use la coma o el punto como separador " +
                     "decimal, sin separador de millares.");
-            else if (kilos <= 0 || kilos > PesoMaximoKg)
+            else if (kilos <= 0)
                 Registrar(ColumnaPeso, textoPeso, ErrorRango,
                     "El peso, de indicarse, ha de ser un valor positivo en kilogramos.");
             else
-                peso = Math.Round(kilos, 2, MidpointRounding.AwayFromZero);
+            {
+                // Los límites se comprueban sobre el valor ya redondeado, como en las
+                // dimensiones: un peso positivo que el redondeo reduciría a cero se
+                // rechaza, en lugar de registrarse como 0,00 kg.
+                var redondeado = Math.Round(kilos, 2, MidpointRounding.AwayFromZero);
+
+                if (redondeado < PesoMinimoKg || redondeado > PesoMaximoKg)
+                    Registrar(ColumnaPeso, textoPeso, ErrorRango,
+                        "El peso, de indicarse, ha de estar comprendido entre 0,01 y 9.999.999,99 kg.");
+                else
+                    peso = redondeado;
+            }
         }
 
         // Ubicación (opcional)

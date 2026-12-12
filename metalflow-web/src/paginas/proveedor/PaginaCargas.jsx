@@ -174,7 +174,10 @@ export default function PaginaCargas() {
                 <form className="formulario" onSubmit={enviar} noValidate>
                     <div className="campo">
                         <label className="campo__etiqueta" htmlFor="archivo">Archivo CSV</label>
-                        <span id="archivo-ayuda" className="campo__ayuda">Máximo 2 MB y 5.000 filas.</span>
+                        <span id="archivo-ayuda" className="campo__ayuda">
+                            Máximo 2 MB y 5.000 filas. Cada carga añade sus filas como piezas nuevas: si vuelve a
+                            cargar un archivo ya procesado, el material quedará duplicado.
+                        </span>
                         <input
                             ref={campoArchivo}
                             id="archivo"
@@ -188,8 +191,8 @@ export default function PaginaCargas() {
                         />
                         {archivo && !errorArchivo && (
                             <span className="campo__ayuda">
-                Seleccionado: {archivo.name} ({formatearTamano(archivo.size)})
-              </span>
+                                Seleccionado: {archivo.name} ({formatearTamano(archivo.size)})
+                            </span>
                         )}
                         {errorArchivo && <span id="archivo-error" className="campo__error">{errorArchivo}</span>}
                     </div>
