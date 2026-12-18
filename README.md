@@ -6,8 +6,9 @@ Universitat Carlemany.
 
 ## Estado actual
 
-Fases F3 (desarrollo del backend) y F4 (proceso micro-ETL) completadas. En curso
-la fase F5 (frontend). Implementado hasta el momento:
+Fases F3 (backend), F4 (proceso micro-ETL), F5 (frontend) y F6
+(contenedorización) completadas. Pendiente la fase F7, de pruebas formales.
+Implementado:
 
 - Estructura de la solución en cuatro proyectos conforme al diagrama de componentes.
 - Modelo de dominio: 9 entidades y 4 enumeraciones.
@@ -30,12 +31,14 @@ la fase F5 (frontend). Implementado hasta el momento:
 - Motor de búsqueda paramétrica del catálogo, con paginación (RF-04, RNF-01).
 - Flujo de reserva con control de concurrencia y expiración automática
   (RF-05, RD-06).
-- Frontend: registro de empresa (CU-01), acceso con sesión por pestaña y cierre
-  por caducidad (CU-02), navegación por rol y gestión del inventario con esquema
-  dimensional de la pieza (CU-04).
+- Cliente web completo: registro de empresa, acceso con sesión por pestaña,
+  navegación por rol, gestión del inventario, carga masiva, búsqueda y reservas,
+  anuncios y administración.
+- Despliegue contenedorizado en tres servicios (base de datos, API e interfaz
+  web con proxy inverso), que arranca con un único comando en un entorno limpio
+  (RNF-02, CT-07).
 
-Pendiente: resto del frontend (carga CSV, búsqueda, reservas, anuncios y
-administración), contenedorización completa (RNF-02) y pruebas formales (F7).
+Pendiente: pruebas formales (F7).
 
 ## Estructura de la solución
 
@@ -49,8 +52,10 @@ MetalFlow.Infraestructura  Persistencia (EF Core), repositorios y servicios
 MetalFlow.API              Controladores REST, manejador de errores,
                            declaración de la especificación y procesos de
                            ejecución periódica. Único punto de entrada.
+                           Incluye el Dockerfile de la API.
 metalflow-web              Cliente web (React, Vite). Consume la API mediante
-                           rutas relativas.
+                           rutas relativas. Incluye el Dockerfile de la
+                           interfaz y la configuración de Nginx.
 ```
 
 La dirección de las referencias entre proyectos materializa la inversión de
@@ -64,9 +69,21 @@ filtrado se resuelva en el gestor y no en memoria. El de reservas recupera el
 material bajo bloqueo exclusivo, mecanismo que el marco de persistencia no
 permite expresar por sus medios ordinarios.
 
-## Requisitos previos
+## Puesta en marcha
 
-- **.NET SDK 10**
+Existen dos modos de trabajo, que no deben combinarse a la vez:
+
+- **Despliegue:** todo el sistema se ejecuta en contenedores, con un único
+  comando. Es el modo para usar o evaluar MetalFlow.
+- **Desarrollo:** solo la base de datos se ejecuta en un contenedor; la API y el
+  cliente se ejecutan desde el entorno de programación.
+
+Antes de pasar de un modo a otro, detenga el vigente con `docker compose down`.
+
+### Requisitos previos
+
+Para el despliegue basta con:
+
 - **Docker Desktop**
     - En Windows: con backend WSL2.
     - En macOS con Apple Silicon: con la opción *Use Rosetta for x86_64/amd64
@@ -74,14 +91,18 @@ permite expresar por sus medios ordinarios.
       dispone de variante para ARM64 y se ejecuta mediante emulación, lo que
       exige además la directiva `platform: linux/amd64` ya presente en el
       archivo de orquestación.
+- **Git**
+
+Para el desarrollo se necesita además:
+
+- **.NET SDK 10**
 - **Herramienta de línea de comandos de EF Core**:
   `dotnet tool install --global dotnet-ef`
-- **Git**
-- **Node.js 24** y npm (necesarios únicamente para el frontend)
+- **Node.js 24** y npm
 
-## Puesta en marcha
+### Variables de entorno
 
-### 1. Variables de entorno
+Ambos modos parten del mismo archivo:
 
 ```bash
 cp .env.example .env
@@ -89,33 +110,79 @@ cp .env.example .env
 
 Edite el archivo y defina sus propios valores. Tenga en cuenta que:
 
+- Los valores se escriben tal cual, sin comillas, y no deben contener los
+  caracteres `$` (Docker Compose lo interpreta como referencia a otra variable)
+  ni `;` (separa los parámetros de la cadena de conexión).
 - La contraseña de SQL Server debe cumplir la política de complejidad (8
   caracteres como mínimo, con mayúsculas, minúsculas, dígitos y símbolos). Si no
   la cumple, el contenedor arranca y se detiene sin llegar a crear la instancia.
 - La clave de firma de los tokens debe tener al menos 32 caracteres. Puede
   generarla con `openssl rand -base64 48`.
-- La contraseña del administrador debe tener al menos 12 caracteres.
-- Si alguna contraseña contiene el carácter `!`, entrecomíllela con comillas
-  simples al escribirla en la línea de comandos: en bash y zsh dicho carácter
-  activa la expansión del historial y altera el valor.
+- Debe definir el correo y la contraseña del administrador; esta última ha de
+  tener al menos 12 caracteres.
 
-### 2. Levantar la base de datos
+Si falta alguna de las variables obligatorias, Docker Compose se detiene e
+indica cuál.
+
+### Modo despliegue
 
 ```bash
-docker compose up -d metalflow-db
+docker compose up -d --build
+```
+
+La primera ejecución construye las imágenes y descarga las bases, por lo que
+puede tardar varios minutos; las siguientes son inmediatas, y entonces basta con
+`docker compose up -d`. Bajo emulación Rosetta, la base de datos puede tardar
+cerca de un minuto en estar lista: la API espera a que lo esté antes de arrancar.
+
+En una base de datos vacía, la API crea el esquema y el catálogo de materiales y
+aprovisiona la cuenta del administrador a partir de las variables del archivo
+`.env`. Si la base de datos ya existe, no se modifica.
+
+La aplicación queda disponible en **`https://localhost`**. El certificado se
+genera en el primer arranque y es autofirmado, por lo que el navegador mostrará
+un aviso la primera vez: debe aceptarse para continuar. En un despliegue con
+dominio público se sustituiría por uno emitido por una autoridad de
+certificación. El puerto 80 redirige al 443.
+
+Solo la interfaz web es accesible desde el exterior. La API y la base de datos
+se comunican por la red interna del despliegue y no publican ningún puerto.
+
+Comprobaciones útiles:
+
+```bash
+docker compose ps                  # los tres servicios en ejecución
+docker compose logs metalflow-api  # registro de arranque de la API
+```
+
+Para detener el sistema conservando los datos:
+
+```bash
+docker compose down
+```
+
+La opción `-v` elimina además los volúmenes, es decir, la base de datos y el
+certificado. Úsela solo para partir de un entorno limpio.
+
+### Modo desarrollo
+
+#### 1. Levantar la base de datos
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d metalflow-db
 docker compose ps          # debe figurar como healthy
 ```
 
-La primera ejecución descarga la imagen de SQL Server. Bajo emulación Rosetta,
-el contenedor puede tardar cerca de un minuto en pasar de `starting` a `healthy`.
-Conviene esperar a dicho estado antes de arrancar la API, que de otro modo
-fallaría al intentar aprovisionar la cuenta del administrador.
+El archivo `docker-compose.dev.yml` publica el puerto 1433 para que la API, que
+se ejecuta fuera del contenedor, pueda alcanzar la base de datos. Conviene
+esperar al estado `healthy` antes de arrancar la API, que de otro modo fallaría
+al intentar aprovisionar la cuenta del administrador.
 
-### 3. Configurar los secretos de la aplicación
+#### 2. Configurar los secretos de la aplicación
 
 Durante el desarrollo, la API no lee el archivo `.env`: obtiene la configuración
 sensible del gestor de secretos de usuario de .NET, que la almacena fuera del
-directorio del proyecto. Defina los mismos valores del paso 1:
+directorio del proyecto. Defina los mismos valores del archivo `.env`:
 
 ```bash
 dotnet user-secrets set "ConnectionStrings:MetalFlowDb" "Server=localhost,1433;Database=MetalFlowDb;User Id=sa;Password=SU_CONTRASENA;TrustServerCertificate=True" --project MetalFlow.API
@@ -124,7 +191,11 @@ dotnet user-secrets set "Administrador:Email" 'SU_CORREO_DE_ADMINISTRADOR' --pro
 dotnet user-secrets set "Administrador:Password" 'SU_CONTRASENA_DE_ADMINISTRADOR' --project MetalFlow.API
 ```
 
-### 4. Confiar el certificado de desarrollo
+Si alguna contraseña contiene el carácter `!`, entrecomíllela con comillas
+simples al escribirla en la línea de comandos: en bash y zsh dicho carácter
+activa la expansión del historial y altera el valor.
+
+#### 3. Confiar el certificado de desarrollo
 
 ```bash
 dotnet dev-certs https --trust
@@ -133,7 +204,7 @@ dotnet dev-certs https --trust
 Necesario para acceder a la API por HTTPS en local. En macOS requiere
 autorización expresa del sistema.
 
-### 5. Crear el esquema de la base de datos
+#### 4. Crear el esquema de la base de datos
 
 ```bash
 dotnet ef database update \
@@ -141,16 +212,18 @@ dotnet ef database update \
   --startup-project MetalFlow.API
 ```
 
-El repositorio incluye las migraciones, por lo que no es preciso generarlas.
+El repositorio incluye las migraciones, por lo que no es preciso generarlas. En
+desarrollo no se aplican automáticamente al arrancar: así, ningún cambio del
+esquema llega a la base de datos sin una decisión expresa.
 
-### 6. Ejecutar la API
+#### 5. Ejecutar la API
 
 ```bash
 dotnet run --project MetalFlow.API --launch-profile https
 ```
 
 En el arranque se aprovisiona la cuenta del administrador a partir de las
-credenciales del paso 3. La operación es idempotente: si la cuenta ya existe, no
+credenciales del paso 2. La operación es idempotente: si la cuenta ya existe, no
 se modifica. Se inicia asimismo el proceso periódico de expiración de reservas,
 cuyo intervalo se configura en `appsettings.json` bajo
 `Reservas:IntervaloExpiracionMinutos` y que por defecto se ejecuta cada quince
@@ -162,7 +235,9 @@ Direcciones disponibles:
 - Especificación OpenAPI: `https://localhost:7054/openapi/v1.json`
 - Comprobación de estado: `https://localhost:7054/api/v1/estado`
 
-### 7. Ejecutar el frontend
+La documentación interactiva solo se expone en desarrollo.
+
+#### 6. Ejecutar el frontend
 
 Con la API en marcha, desde la carpeta `metalflow-web`:
 
@@ -176,9 +251,9 @@ exactamente las versiones del archivo de bloqueo, todas ellas fijadas sin rango;
 basta con ejecutarlo la primera vez y tras cada cambio de dependencias.
 
 El cliente se dirige siempre a rutas relativas (`/api/v1/...`). En desarrollo,
-el servidor de Vite las reenvía a `https://localhost:7054`; en el despliegue
-contenedorizado lo hará el proxy inverso. Si la API escucha en otro puerto,
-indíquelo al arrancar el cliente:
+el servidor de Vite las reenvía a `https://localhost:7054`; en el despliegue las
+atiende el proxy inverso de Nginx. Si la API escucha en otro puerto, indíquelo al
+arrancar el cliente:
 
 ```bash
 METALFLOW_API=https://localhost:PUERTO npm run dev
@@ -193,7 +268,8 @@ la recarga de la página, pero cada pestaña nueva exige iniciar sesión.
 
 Salvo el registro y el acceso, todos los extremos exigen un token válido. La
 documentación interactiva permite introducirlo una sola vez, al declarar la
-especificación el esquema de autenticación correspondiente.
+especificación el esquema de autenticación correspondiente. En el despliegue, la
+API solo es accesible a través de la interfaz web, bajo `https://localhost/api/v1`.
 
 | Método | Ruta | Rol | Caso de uso |
 |---|---|---|---|
@@ -259,6 +335,8 @@ restantes se incorporan al inventario en una única transacción.
   opciones «CSV UTF-8» y «CSV (delimitado por comas)». Los archivos en UTF-16 se
   rechazan.
 - Límites: 2 MB y 5.000 filas de datos.
+- Cada carga añade sus filas como piezas nuevas: si vuelve a cargar un archivo
+  ya procesado, el material quedará duplicado.
 - Las dos dimensiones del plano pueden figurar en cualquier orden: el sistema
   registra la mayor como largo.
 
@@ -291,6 +369,10 @@ anuncio, que ha de revisarse y reactivarse mediante su modificación
    devuelve al catálogo.
 
 ### Comprobación del funcionamiento
+
+Las comprobaciones se expresan sobre la API en modo desarrollo
+(`https://localhost:7054`); en el despliegue, el mismo extremo se alcanza a
+través de `https://localhost`.
 
 1. `POST /api/v1/auth/login` con la contraseña alterada — devuelve 401 con un
    mensaje genérico.
@@ -345,12 +427,19 @@ DELETE FROM ITEM_INVENTARIO WHERE Ubicacion LIKE 'SINT-%';
 
 Ningún secreto figura en los artefactos versionados, en ninguna forma. Las
 credenciales se obtienen del gestor de secretos de usuario durante el desarrollo
-y de variables de entorno en el despliegue contenedorizado. El archivo de
-configuración versionado contiene únicamente parámetros no sensibles.
+y de variables de entorno en el despliegue contenedorizado, que Docker Compose
+toma del archivo `.env`, excluido del control de versiones. Dicho archivo también
+queda fuera de las imágenes: el `.dockerignore` lo excluye del contexto de
+construcción. El archivo de configuración versionado contiene únicamente
+parámetros no sensibles.
 
 La cuenta del administrador no se incorpora como dato semilla de la migración,
 precisamente para no versionar la derivación de su contraseña: se aprovisiona en
 el arranque a partir de la configuración del entorno.
+
+El certificado TLS del despliegue tampoco se versiona ni se incorpora a la
+imagen: se genera en el primer arranque y se conserva en un volumen, de modo que
+cada instalación dispone del suyo.
 
 ## Trazabilidad con la memoria
 
@@ -379,4 +468,7 @@ el arranque a partir de la configuración del entorno.
 | `RepositorioReservas` / `ServicioReservas` | RF-05, CT-06 | 4.4.4, 5.5 |
 | `ServicioExpiracionReservas` / `ProcesoDeExpiracionDeReservas` | RF-05 | 4.4.1, 5.5.3 |
 | `metalflow-web` | RF-01 a RF-06, RNF-04 | 4.6, 5.6 |
-| `docker-compose.yml` | RNF-02, CT-07 | 4.4.2 |
+| `MetalFlow.API/Dockerfile` | RNF-02, CT-07 | 4.4.2, 5.7 |
+| `metalflow-web/Dockerfile`, `nginx.conf` y `generar-certificado.sh` | RNF-02, RNF-03, CT-07 | 4.4.2, 4.7, 5.7 |
+| `docker-compose.yml` | RNF-02, CT-07 | 4.4.2, 5.7 |
+| `docker-compose.dev.yml` | RNF-02 | 5.7 |
