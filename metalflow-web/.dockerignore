@@ -1,0 +1,18 @@
+# Archivos excluidos del contexto de construcción de la imagen web.
+#
+# La imagen instala sus propias dependencias y compila su propia versión,
+# por lo que las locales no se copian; tampoco la configuración local, que
+# podría contener valores propios del equipo de desarrollo.
+
+node_modules/
+dist/
+dist-ssr/
+.env
+.env.*
+*.local
+.idea/
+.vscode/
+.DS_Store
+*.log
+Dockerfile
+.dockerignore

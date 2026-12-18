@@ -1,8 +1,9 @@
 # Orquestación de MetalFlow (RNF-02, CT-07).
 #
-# Topología de tres contenedores descrita en el apartado 4.4.2 de la memoria.
-# En esta fase se levantan la base de datos y la API; el contenedor
-# metalflow-web se incorporará a continuación.
+# Topología de tres contenedores descrita en el apartado 4.4.2 de la memoria:
+# la base de datos, la API y la interfaz web. La interfaz web es el único
+# punto de entrada desde el exterior; la API solo es accesible a través de
+# ella, por la red interna.
 #
 # La configuración sensible se toma del archivo .env, que no se versiona
 # (véase .env.example). Si falta alguna variable obligatoria, el arranque se
@@ -58,16 +59,33 @@ services:
     depends_on:
       metalflow-db:
         condition: service_healthy
-    # PROVISIONAL: publicado solo para comprobar la API antes de incorporar el
-    # proxy inverso. Se retirará entonces, pues la API no debe ser accesible
-    # desde el exterior (apartado 4.4.2).
+    # Sin puertos publicados: la API solo es accesible desde la red interna, a
+    # través del proxy inverso de metalflow-web (apartado 4.4.2).
+    networks:
+      - metalflow-net
+
+  metalflow-web:
+    build:
+      context: ./metalflow-web
+    image: metalflow-web
+    container_name: metalflow-web
+    # Nginx resuelve el nombre de la API al arrancar, por lo que esta ha de
+    # existir antes.
+    depends_on:
+      - metalflow-api
+    # Único servicio expuesto al exterior. El puerto 80 solo redirige al 443.
     ports:
-      - "5080:8080"
+      - "80:80"
+      - "443:443"
+    volumes:
+      # Conserva el certificado generado en el primer arranque.
+      - metalflow-certificados:/etc/nginx/certificados
     networks:
       - metalflow-net
 
 volumes:
   metalflow-data:
+  metalflow-certificados:
 
 networks:
   metalflow-net:
