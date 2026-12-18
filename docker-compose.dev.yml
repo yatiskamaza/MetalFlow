@@ -1,0 +1,17 @@
+# Complemento de desarrollo (apartado 5.7).
+#
+# El despliegue (docker-compose.yml) mantiene la base de datos accesible solo
+# desde la red interna. Durante el desarrollo, la API se ejecuta desde el
+# entorno de programación y necesita alcanzarla desde el equipo local: este
+# archivo publica el puerto de SQL Server con ese único fin.
+#
+# Se aplica de forma explícita, combinándolo con el archivo principal:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d metalflow-db
+
+services:
+
+  metalflow-db:
+    ports:
+      - "1433:1433"
+  

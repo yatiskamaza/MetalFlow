@@ -20,11 +20,9 @@ services:
       # La contraseña se inyecta mediante variable de entorno y no se versiona
       MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Defina MSSQL_SA_PASSWORD en el archivo .env}
       MSSQL_PID: Developer
-    # Publicado para el desarrollo desde el entorno local. Se retirará del
-    # despliegue al completar la orquestación, de modo que la base de datos
-    # solo sea accesible desde la red interna.
-    ports:
-      - "1433:1433"
+    # Sin puertos publicados: la base de datos solo es accesible desde la red
+    # interna, por la API. Para trabajar desde el entorno de desarrollo se
+    # publica el puerto con docker-compose.dev.yml.
     volumes:
       - metalflow-data:/var/opt/mssql
     networks:
