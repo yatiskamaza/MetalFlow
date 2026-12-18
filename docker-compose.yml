@@ -1,9 +1,12 @@
 # Orquestación de MetalFlow (RNF-02, CT-07).
 #
-# En esta primera fase solo se levanta el servicio de base de datos; los
-# contenedores metalflow-api y metalflow-web se incorporarán conforme avance
-# el desarrollo, hasta completar la topología de tres contenedores descrita
-# en el apartado 4.4.2 de la memoria.
+# Topología de tres contenedores descrita en el apartado 4.4.2 de la memoria.
+# En esta fase se levantan la base de datos y la API; el contenedor
+# metalflow-web se incorporará a continuación.
+#
+# La configuración sensible se toma del archivo .env, que no se versiona
+# (véase .env.example). Si falta alguna variable obligatoria, el arranque se
+# detiene con un mensaje que indica cuál.
 
 services:
 
@@ -14,8 +17,11 @@ services:
     environment:
       ACCEPT_EULA: "Y"
       # La contraseña se inyecta mediante variable de entorno y no se versiona
-      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD}
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Defina MSSQL_SA_PASSWORD en el archivo .env}
       MSSQL_PID: Developer
+    # Publicado para el desarrollo desde el entorno local. Se retirará del
+    # despliegue al completar la orquestación, de modo que la base de datos
+    # solo sea accesible desde la red interna.
     ports:
       - "1433:1433"
     volumes:
@@ -28,6 +34,37 @@ services:
       timeout: 5s
       retries: 10
       start_period: 30s
+
+  metalflow-api:
+    build:
+      context: .
+      dockerfile: MetalFlow.API/Dockerfile
+    image: metalflow-api
+    container_name: metalflow-api
+    environment:
+      # La cadena de conexión se dirige al servicio de base de datos por su
+      # nombre, que la red interna resuelve.
+      ConnectionStrings__MetalFlowDb: "Server=metalflow-db,1433;Database=MetalFlowDb;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True"
+      Jwt__Secret: ${JWT_SECRET:?Defina JWT_SECRET en el archivo .env}
+      Jwt__Issuer: ${JWT_ISSUER:-MetalFlow}
+      Jwt__Audience: ${JWT_AUDIENCE:-MetalFlowClientes}
+      Jwt__ExpiracionMinutos: ${JWT_EXPIRACION_MINUTOS:-120}
+      Administrador__Email: ${ADMINISTRADOR__EMAIL:?Defina ADMINISTRADOR__EMAIL en el archivo .env}
+      Administrador__Password: ${ADMINISTRADOR__PASSWORD:?Defina ADMINISTRADOR__PASSWORD en el archivo .env}
+      # En un entorno limpio la base de datos parte vacía: la API crea el
+      # esquema y el catálogo de materiales al arrancar (CT-07).
+      BaseDeDatos__AplicarMigracionesAlArrancar: "true"
+    # La API no arranca hasta que la base de datos acepta conexiones.
+    depends_on:
+      metalflow-db:
+        condition: service_healthy
+    # PROVISIONAL: publicado solo para comprobar la API antes de incorporar el
+    # proxy inverso. Se retirará entonces, pues la API no debe ser accesible
+    # desde el exterior (apartado 4.4.2).
+    ports:
+      - "5080:8080"
+    networks:
+      - metalflow-net
 
 volumes:
   metalflow-data:

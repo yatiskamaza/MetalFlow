@@ -151,9 +151,21 @@ builder.Services.AddAuthorization();
 var app = builder.Build();
 
 // ---------------------------------------------------------------------------
-// Aprovisionamiento de la cuenta de administrador
+// Inicialización de la base de datos
 // Se ejecuta en el arranque, con un ámbito propio, por cuanto los servicios
-// registrados por petición no están disponibles fuera de una. La operación es
+// registrados por petición no están disponibles fuera de una.
+//
+// En el despliegue contenedorizado, la base de datos parte vacía, y el
+// requisito de arrancar el sistema con un único comando en un entorno limpio
+// (CT-07) impide aplicar las migraciones a mano. La configuración del
+// despliegue activa por ello su aplicación en el arranque, que crea el esquema
+// y el catálogo de materiales si no existen y no altera una base de datos ya
+// actualizada. En desarrollo la opción permanece desactivada y las
+// migraciones se aplican de forma explícita, de modo que ningún cambio del
+// esquema llegue a la base de datos sin decisión expresa.
+//
+// El aprovisionamiento de la cuenta de administrador se ejecuta a
+// continuación, pues requiere que el esquema exista. Es igualmente
 // idempotente: no altera la cuenta si esta ya existe.
 // ---------------------------------------------------------------------------
 using (var ambito = app.Services.CreateScope())
@@ -163,6 +175,12 @@ using (var ambito = app.Services.CreateScope())
     var registro = ambito.ServiceProvider
         .GetRequiredService<ILoggerFactory>()
         .CreateLogger("Inicializacion");
+
+    if (app.Configuration.GetValue<bool>("BaseDeDatos:AplicarMigracionesAlArrancar"))
+    {
+        registro.LogInformation("Aplicando las migraciones pendientes del esquema.");
+        await contexto.Database.MigrateAsync();
+    }
 
     await InicializadorDeDatos.AprovisionarAdministradorAsync(
         contexto, app.Configuration, hash, registro);
@@ -186,7 +204,15 @@ if (app.Environment.IsDevelopment())
                 .WithTheme(ScalarTheme.BluePlanet));
 }
 
-app.UseHttpsRedirection();
+// La redirección a HTTPS solo procede en desarrollo, donde la API atiende
+// directamente al navegador. En el despliegue contenedorizado escucha
+// únicamente en la red interna y recibe las peticiones del proxy inverso, al
+// que corresponde la comunicación con el navegador (apartado 4.4.2); la
+// redirección carecería allí de puerto seguro al que dirigirse.
+if (app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
+}
 
 // El orden es significativo: la autenticación identifica al solicitante y la
 // autorización decide si puede acceder al recurso, por lo que debe precederla.

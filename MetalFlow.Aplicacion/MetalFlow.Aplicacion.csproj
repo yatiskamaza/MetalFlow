@@ -1,17 +1,19 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-  <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-  </PropertyGroup>
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\MetalFlow.Dominio\MetalFlow.Dominio.csproj" />
-  </ItemGroup>
+    <ItemGroup>
+        <ProjectReference Include="..\MetalFlow.Dominio\MetalFlow.Dominio.csproj" />
+    </ItemGroup>
 
-  <ItemGroup>
-    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.0" />
-  </ItemGroup>
+    <ItemGroup>
+        <!-- Alineado con la versión de .NET del proyecto y con la que emplean
+         Entity Framework Core y la autenticación JWT. -->
+        <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.12" />
+    </ItemGroup>
 
 </Project>

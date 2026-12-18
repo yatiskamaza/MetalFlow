@@ -1,0 +1,26 @@
+# Archivos excluidos del contexto de construcción de la imagen de la API.
+#
+# Además de agilizar la construcción, la exclusión garantiza que ningún
+# secreto local llegue a la imagen, aunque exista en la carpeta del proyecto.
+
+# Resultados de compilación locales: la imagen compila los suyos propios
+**/bin/
+**/obj/
+
+# Secretos y configuración local (CT-07)
+.env
+*.env
+**/appsettings.Development.json
+**/appsettings.Local.json
+
+# Entornos de desarrollo y control de versiones
+.git/
+.idea/
+.vs/
+.vscode/
+**/*.user
+
+# Contenido ajeno a la API: el frontend se construye en su propia imagen
+metalflow-web/
+scripts/
+*.md
